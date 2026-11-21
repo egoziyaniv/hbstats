@@ -46,9 +46,10 @@
 0 9 * * * cd /home/hbs/hbstats && /usr/bin/node scripts/call-cron.js on-this-day >> /home/hbs/logs/on-this-day.log 2>&1
 
 # YouTube videos of Beer Sheva games → game pages (confident matches) or /admin/videos (the rest).
-# Every 6h: recent games + newest uploads. Nightly: also 60 older games without a video (rotating).
-15 */6 * * * cd /home/hbs/hbstats && npx tsx scripts/videos/scan-youtube.ts >> /home/hbs/logs/video-scan.log 2>&1
-40 4 * * * cd /home/hbs/hbstats && npx tsx scripts/videos/scan-youtube.ts --backfill 60 >> /home/hbs/logs/video-scan.log 2>&1
+# YouTube rate-limits the server after ~14 searches, so: every 6h but only within 24h after a game
+# ends (4 runs; otherwise exits without calling YouTube), plus a weekly Friday sweep + 60 older games.
+15 */6 * * * cd /home/hbs/hbstats && npx tsx scripts/videos/scan-youtube.ts --after-game >> /home/hbs/logs/video-scan.log 2>&1
+40 4 * * 5 cd /home/hbs/hbstats && npx tsx scripts/videos/scan-youtube.ts --days 14 --backfill 60 >> /home/hbs/logs/video-scan.log 2>&1
 
 # ── Notifications ─────────────────────────────────────────────────────────────
 */3 * * * * cd /home/hbs/hbstats && /usr/bin/node scripts/notify-matches.js --execute >> /home/hbs/logs/notify-matches.log 2>&1

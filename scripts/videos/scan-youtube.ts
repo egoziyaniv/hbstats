@@ -2,9 +2,13 @@
  * Find YouTube videos of Hapoel Beer Sheva games and link them to the games.
  * Confident matches go straight onto the game page; the rest wait in /admin/videos.
  *
- *   npx tsx scripts/videos/scan-youtube.ts                 # recent games (last 21 days) + newest uploads
- *   npx tsx scripts/videos/scan-youtube.ts --backfill 40   # also 40 older games without a video
- *   npx tsx scripts/videos/scan-youtube.ts --days 60 --dry # print matches, write nothing
+ *   npx tsx scripts/videos/scan-youtube.ts --after-game     # cron every 6h: only within 24h after a Beer Sheva game
+ *                                                           # ends (4 runs per game); otherwise exits without touching YouTube
+ *   npx tsx scripts/videos/scan-youtube.ts                  # recent games (last 21 days) + newest uploads
+ *   npx tsx scripts/videos/scan-youtube.ts --backfill 40    # also 40 older games without a video (weekly cron)
+ *   npx tsx scripts/videos/scan-youtube.ts --days 60 --dry  # print matches, write nothing
+ *
+ * YouTube rate-limits the server after ~14 searches, so searches are kept for when they pay off.
  */
 import prisma from '@/lib/prisma';
 import { searchYouTube, fetchVideoMeta } from '@/lib/videos/youtube-fetch';
@@ -18,6 +22,9 @@ const arg = (name: string, def: number) => {
 const DRY = process.argv.includes('--dry');
 const DAYS = arg('days', 21);
 const BACKFILL = arg('backfill', 0);
+const AFTER_GAME = process.argv.includes('--after-game');
+const GAME_LENGTH_MS = 2 * 3600_000; // kickoff to final whistle, roughly
+const AFTER_WINDOW_MS = 24 * 3600_000; // keep looking for a day after the game
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 (async () => {
@@ -34,9 +41,25 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
     { q: 'הפועל באר שבע תקציר', newestFirst: true },
     { q: 'הפועל באר שבע משחק מלא', newestFirst: true },
   ];
+
+  if (AFTER_GAME) {
+    // Games whose final whistle was within the last 24 hours; none -> nothing to do, no YouTube calls.
+    const now = Date.now();
+    const just = await prisma.game.findMany({
+      where: { ...hbsGameWhere, dateTime: { gte: new Date(now - GAME_LENGTH_MS - AFTER_WINDOW_MS), lte: new Date(now - GAME_LENGTH_MS) } },
+      select: { id: true },
+    });
+    const ids = just.map((g) => g.id).filter((id) => byId.has(id));
+    if (!ids.length) { await prisma.$disconnect(); return; }
+    for (const id of ids) {
+      queries.push({ q: `הפועל באר שבע ${opp(id)} תקציר`, newestFirst: true, gameId: id });
+      queries.push({ q: `הפועל באר שבע ${opp(id)} משחק מלא`, newestFirst: true, gameId: id });
+    }
+    console.log(`after-game: ${ids.map(label).join(' | ')}`);
+  }
   const since = new Date(Date.now() - DAYS * 86_400_000);
   const noVideo = { OR: [{ editorial: null }, { editorial: { recapVideoUrl: null } }] };
-  const recent = await prisma.game.findMany({
+  const recent = AFTER_GAME ? [] : await prisma.game.findMany({
     where: { ...hbsGameWhere, status: 'COMPLETED', dateTime: { gte: since }, AND: [noVideo] },
     select: { id: true }, orderBy: { dateTime: 'desc' },
   });
