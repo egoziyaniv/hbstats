@@ -77,3 +77,6 @@ docs/games/
 docs/[0-9][0-9][0-9][0-9]-*/
 # Database credentials the owner keeps locally (the chat's read-only role) — never committed
 docs/hbs_chat*
+
+# HPT museum pages saved by hand (private source material — never commit)
+docs/HPT/

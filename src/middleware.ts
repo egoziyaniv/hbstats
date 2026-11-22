@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isBlockedUserAgent } from '@/lib/bot-policy';
 
 // Simple in-memory rate limiter for public endpoints
 const publicRateMap = new Map<string, { count: number; resetAt: number }>();
@@ -22,6 +23,14 @@ function checkPublicRateLimit(ip: string): boolean {
 export function middleware(request: NextRequest) {
   const method = request.method.toUpperCase();
   const pathname = request.nextUrl.pathname;
+
+  // Data-harvesting bots and scraping libraries get nothing (search engines and share previews pass).
+  // robots.txt stays readable so polite crawlers can see they are excluded; the app's API is exempt.
+  if (pathname !== '/robots.txt' && !pathname.startsWith('/api/mobile/') && isBlockedUserAgent(request.headers.get('user-agent'))) {
+    return new NextResponse('Automated access is not permitted.', { status: 403, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+  }
+  // Rate limiting and CSRF below are API-only, as before the matcher was widened for the bot gate.
+  if (!pathname.startsWith('/api/')) return NextResponse.next();
 
   // Rate limit public API endpoints (GET)
   if (method === 'GET' && pathname.startsWith('/api/') && !pathname.startsWith('/api/admin/')) {
@@ -84,5 +93,6 @@ function extractOrigin(url: string): string | null {
 }
 
 export const config = {
-  matcher: ['/api/:path*'],
+  // Everything except build assets and static files (the bot gate covers pages; CSRF/rate limits stay /api-only by their own checks).
+  matcher: ['/((?!_next/static|_next/image|favicon\\.ico|uploads/|icons/).*)'],
 };

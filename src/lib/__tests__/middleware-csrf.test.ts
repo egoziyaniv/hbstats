@@ -3,7 +3,7 @@ import { middleware } from '@/middleware';
 
 function post(headers: Record<string, string>) {
   return middleware(
-    new NextRequest('https://hbs.co.il/api/games', { method: 'POST', headers })
+    new NextRequest('https://hbs.co.il/api/games', { method: 'POST', headers: { 'user-agent': 'Mozilla/5.0 Safari/605.1.15', ...headers } })
   );
 }
 
