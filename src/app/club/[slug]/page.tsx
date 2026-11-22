@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getClubPage } from '@/lib/club-hub';
+import { RichProse } from '@/components/RichProse';
 import type { ClubPageDetail } from '@shared/types/mobile-api';
 
 export const dynamic = 'force-dynamic';
@@ -41,7 +42,7 @@ export default async function ClubDetailPage({ params: paramsPromise }: { params
         ) : null}
 
         <section className="modern-card rounded-2xl border border-stone-200/80 bg-white p-6 shadow-sm">
-          <div className="whitespace-pre-line leading-loose text-stone-800">{page.bodyHe}</div>
+          <RichProse text={page.bodyHe} />
         </section>
       </div>
     </div>

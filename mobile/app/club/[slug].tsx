@@ -6,6 +6,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { Header } from '@/design-system/Header';
 import { Card } from '@/design-system/Card';
 import { BottomNav } from '@/design-system/BottomNav';
+import { RichProse } from '@/design-system/RichText';
 import { theme } from '@/design-system/theme';
 import type { ClubPageCategory } from '@shared/types/mobile-api';
 
@@ -81,9 +82,7 @@ export default function ClubPageScreen() {
         ) : null}
 
         <Card>
-          <Text style={{ color: theme.ink[900], fontSize: 15, writingDirection: 'rtl', textAlign: 'right', lineHeight: 26 }}>
-            {data.bodyHe}
-          </Text>
+          <RichProse text={data.bodyHe} color={theme.ink[900]} headingColor={theme.ink[900]} onLink={(path) => router.push(path as any)} />
         </Card>
       </ScrollView>
       <BottomNav />

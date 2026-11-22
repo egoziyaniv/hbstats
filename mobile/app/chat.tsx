@@ -14,6 +14,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { BackButton } from '@/design-system/BackButton';
 import { theme } from '@/design-system/theme';
+import { RichText } from '@/design-system/RichText';
 
 type Message = { role: 'user' | 'assistant'; content: string; questionId?: string; feedback?: 1 | -1 };
 
@@ -24,28 +25,8 @@ const EXAMPLES = [
 ];
 
 // In-app routes an answer may link to ([text](/games/123)); other paths render as plain text.
-const IN_APP = /^\/(games|players|teams)\/[^/\s]+$/;
 
 /** **bold** and [text](/path) links, like the web chat; everything else stays plain text. */
-function RichText({ text, color, onLink }: { text: string; color: string; onLink: (path: string) => void }) {
-  const parts = text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\(\/[^)\s]+\))/g);
-  return (
-    <Text style={{ color, fontSize: 15, lineHeight: 22, writingDirection: 'rtl', textAlign: 'right' }}>
-      {parts.map((part, i) => {
-        const bold = part.match(/^\*\*([^*]+)\*\*$/);
-        if (bold) return <Text key={i} style={{ fontWeight: '800' }}>{bold[1]}</Text>;
-        const link = part.match(/^\[([^\]]+)\]\((\/[^)\s]+)\)$/);
-        if (link) {
-          return IN_APP.test(link[2])
-            ? <Text key={i} style={{ fontWeight: '800', textDecorationLine: 'underline' }} onPress={() => onLink(link[2])}>{link[1]}</Text>
-            : <Text key={i}>{link[1]}</Text>;
-        }
-        return <Text key={i}>{part}</Text>;
-      })}
-    </Text>
-  );
-}
-
 function errorText(e: unknown): string {
   if (e instanceof ApiError) {
     const msg = (e.body as { error?: unknown } | null)?.error;
