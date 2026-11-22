@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { resolveMilestones } from '@/lib/club-history/milestones';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'הקו האדום — ציר הזמן של הפועל באר שבע | StatsAI' };
+export const metadata = { title: 'רגעים מכוננים — ציר הזמן של הפועל באר שבע | StatsAI' };
 
 export default async function ClubTimelinePage() {
   const items = await resolveMilestones();
@@ -11,7 +11,7 @@ export default async function ClubTimelinePage() {
       <Link href="/club" className="text-sm font-semibold text-stone-500 hover:text-[var(--accent)]">→ חזרה לעמוד הקבוצה</Link>
       <header className="space-y-2">
         <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-[var(--accent)]">1949 — היום</p>
-        <h1 className="text-3xl font-black text-stone-900 sm:text-4xl">הקו האדום</h1>
+        <h1 className="text-3xl font-black text-stone-900 sm:text-4xl">רגעים מכוננים</h1>
         <p className="text-stone-600">שבעים ושבע שנים של הפועל באר שבע על קו אחד. לחיצה על רגע מובילה למשחק עצמו — הרכבים, שערים ותקציר כשיש.</p>
       </header>
 

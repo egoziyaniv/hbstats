@@ -1,4 +1,4 @@
-// "The red line" — the club's milestones from 1949 to today, each pointing at the game (or page)
+// "Defining moments" — the club's milestones from 1949 to today, each pointing at the game (or page)
 // where it happened. Facts follow Eyal Hatav's book and our own game data; the selection and the
 // era framing draw on HBS FANS' "הספר האדום" (credited on the page). Games are found by date +
 // opponent at render time, so the list needs no database ids and survives re-imports.

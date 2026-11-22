@@ -88,9 +88,9 @@ export default async function ClubPage() {
       {/* The club's story: chapters, the timeline, and every European night. */}
       <section className="grid gap-4 sm:grid-cols-3">
         {[
-          { href: '/club/eras', title: 'פרקים בתולדות המועדון', sub: 'מ-1949 ועד האליפות השישית' },
-          { href: '/club/timeline', title: 'הקו האדום', sub: 'כל הרגעים הגדולים על קו אחד' },
-          { href: '/club/europe', title: 'לילות אירופיים', sub: 'כל משחק אירופי, מאינטרטוטו 1976' },
+          { href: '/club/eras', title: 'סיפור המועדון', sub: 'פרק אחר פרק, מ-1949 ועד האליפות השישית' },
+          { href: '/club/timeline', title: 'רגעים מכוננים', sub: 'הרגעים שעיצבו את המועדון, כל אחד עם המשחק שלו' },
+          { href: '/club/europe', title: 'באר שבע באירופה', sub: 'כל משחק אירופי, מאינטרטוטו 1976' },
         ].map((x) => (
           <Link key={x.href} href={x.href} className="modern-card rounded-2xl border border-stone-200/80 bg-white p-5 shadow-sm transition hover:border-[var(--accent)]">
             <span className="block font-black text-stone-900">{x.title}</span>

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { getEuropeanCampaigns } from '@/lib/club-history/europe';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'לילות אירופיים — הפועל באר שבע באירופה | StatsAI' };
+export const metadata = { title: 'באר שבע באירופה — כל המשחקים האירופיים | StatsAI' };
 
 const RESULT_CLS = { W: 'bg-emerald-600', D: 'bg-amber-500', L: 'bg-red-600' } as const;
 const RESULT_HE = { W: 'נ', D: 'ת', L: 'ה' } as const;
@@ -24,8 +24,8 @@ export default async function ClubEuropePage() {
     <main dir="rtl" className="mx-auto max-w-4xl space-y-8 px-4 py-10">
       <Link href="/club" className="text-sm font-semibold text-stone-500 hover:text-[var(--accent)]">→ חזרה לעמוד הקבוצה</Link>
       <header className="overflow-hidden rounded-3xl bg-gradient-to-l from-red-900 via-red-800 to-stone-900 p-6 text-white shadow-lg sm:p-8">
-        <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-white/70">European nights</p>
-        <h1 className="mt-2 text-3xl font-black sm:text-4xl">לילות אירופיים</h1>
+        <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-white/70">UEFA · 1976 — היום</p>
+        <h1 className="mt-2 text-3xl font-black sm:text-4xl">באר שבע באירופה</h1>
         <p className="mt-2 max-w-2xl text-white/80">מהאינטרטוטו של 1976, דרך ברצלונה בווסרמיל, אינטר בסן סירו ועד שלב הליגה של 2026 — כל משחק אירופי של באר שבע.</p>
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {stats.map((s) => (
