@@ -1297,3 +1297,39 @@ export interface TeamSeasonPayload {
   assisters: SeasonPlayerLine[];
   ratings: SeasonPlayerLine[];
 }
+
+// ── Club history: defining moments (/club/timeline) and Beer Sheva in Europe (/club/europe) ──
+export interface ClubTimelineItem {
+  year: number;
+  title: string;
+  text: string;
+  /** '/games/<id>' when the moment is a game, another site path otherwise, or null. */
+  link: string | null;
+  /** "home 1-0 away" for game moments. */
+  score: string | null;
+}
+export interface ClubTimelinePayload {
+  items: ClubTimelineItem[];
+}
+
+export interface ClubEuropeGame {
+  id: string;
+  date: string;
+  opponent: string;
+  home: boolean;
+  goalsFor: number | null;
+  goalsAgainst: number | null;
+  result: 'W' | 'D' | 'L' | null;
+  round: string | null;
+  competition: string;
+  penalties: string | null;
+}
+export interface ClubEuropeCampaign {
+  season: string;
+  competitions: string[];
+  games: ClubEuropeGame[];
+  record: { played: number; w: number; d: number; l: number; gf: number; ga: number };
+}
+export interface ClubEuropePayload {
+  campaigns: ClubEuropeCampaign[];
+}

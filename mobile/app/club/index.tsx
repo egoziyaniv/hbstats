@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { Svg, Path } from 'react-native-svg';
 import { rtlRow } from '@/lib/rtl';
 import { absoluteImage } from '@/lib/config';
+import { SHOW_TEAM_LOGOS } from '@/lib/teamBadge';
 import { useClubHub } from '@/hooks/useClubHub';
 import { useTheme } from '@/contexts/ThemeContext';
 import { Header } from '@/design-system/Header';
@@ -182,6 +183,28 @@ function HallOfFameRow({ item, isLast, onPress }: { item: HallOfFameItem; isLast
   return onPress ? <Pressable onPress={onPress}>{content}</Pressable> : <View>{content}</View>;
 }
 
+// The crests Beer Sheva wore (Android only — iOS shows no club crests, see lib/teamBadge.ts).
+const CRESTS = [
+  { src: '/crests/hbs-1949-1992.png', years: 'עד 1992' },
+  { src: '/crests/hbs-1992-1994.png', years: '1992–1994' },
+  { src: '/crests/hbs-1994-2016.png', years: '1994–2016' },
+  { src: '/uploads/teams/2026/563-hapoel-beer-sheva.png', years: '2016 — היום' },
+];
+
+function HistoryLinkRow({ title, sub, isLast, onPress }: { title: string; sub: string; isLast: boolean; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress}>
+      <View style={{ flexDirection: rtlRow(), alignItems: 'center', gap: 12, paddingVertical: 13, paddingHorizontal: 14, borderBottomWidth: isLast ? 0 : 1, borderBottomColor: theme.ink[100] }}>
+        <View style={{ flex: 1, alignItems: 'flex-start', gap: 3 }}>
+          <Text style={{ color: theme.ink[900], fontSize: 15, fontWeight: '800', textAlign: 'right', writingDirection: 'rtl' }}>{title}</Text>
+          <Text style={{ color: theme.ink[500], fontSize: 12.5, textAlign: 'right', writingDirection: 'rtl' }}>{sub}</Text>
+        </View>
+        <ChevronStart color={theme.ink[300]} />
+      </View>
+    </Pressable>
+  );
+}
+
 function PageRow({ page, isLast, onPress }: { page: ClubPageSummary; isLast: boolean; onPress: () => void }) {
   const { brand } = useTheme();
   const hero = absoluteImage(page.heroImageUrl);
@@ -299,6 +322,26 @@ export default function ClubHubScreen() {
             </Card>
           </Section>
         ) : null}
+
+        <Section title="מורשת">
+          <Card pad={false}>
+            <HistoryLinkRow title="רגעים מכוננים" sub="הרגעים שעיצבו את המועדון, כל אחד עם המשחק שלו" isLast={false} onPress={() => router.push('/club/timeline' as any)} />
+            <HistoryLinkRow title="באר שבע באירופה" sub="כל משחק אירופי, מאינטרטוטו 1976" isLast onPress={() => router.push('/club/europe' as any)} />
+          </Card>
+          {SHOW_TEAM_LOGOS ? (
+            <Card>
+              <Text style={{ color: theme.ink[900], fontSize: 14, fontWeight: '900', textAlign: 'right', marginBottom: 10 }}>הסמלים לאורך השנים</Text>
+              <View style={{ flexDirection: rtlRow(), justifyContent: 'space-between' }}>
+                {CRESTS.map((c) => (
+                  <View key={c.src} style={{ alignItems: 'center', gap: 6, flex: 1 }}>
+                    <Image source={{ uri: absoluteImage(c.src) }} style={{ width: 52, height: 52 }} resizeMode="contain" />
+                    <Text style={{ color: theme.ink[700], fontSize: 10.5, fontWeight: '800' }}>{c.years}</Text>
+                  </View>
+                ))}
+              </View>
+            </Card>
+          ) : null}
+        </Section>
 
         {pages.length > 0 ? (
           <Section title="הכר את המועדון">
