@@ -54,7 +54,8 @@ function AuthGate() {
   useEffect(() => {
     function route(data: Record<string, unknown> | undefined) {
       if (!data) return;
-      if (typeof data.gameId === 'string') router.push(`/games/${data.gameId}` as any);
+      if (data.type === 'matchAnalysis' && typeof data.gameId === 'string') router.push(`/admin/analysis/${data.gameId}` as any);
+      else if (typeof data.gameId === 'string') router.push(`/games/${data.gameId}` as any);
       else if (typeof data.teamId === 'string') router.push(`/teams/${data.teamId}` as any);
       else if (data.type === 'news') router.push('/news' as any);
     }

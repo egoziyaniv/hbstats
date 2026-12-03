@@ -2,7 +2,7 @@
 // whether a scorer came off the bench) and the top-flight games of the era where we hold them all.
 import prisma from '@/lib/prisma';
 import { getClubFamily, getClubTeamIndex } from '@/lib/history/club-identity';
-import type { ClubGame, ClubGoal, LeagueGame } from './types';
+import type { ClubCard, ClubGame, ClubGoal, LeagueGame } from './types';
 
 export const HBS_CLUB_KEY = 'api-563';
 export const TOP_FLIGHT = 'comp_liga_haal';
@@ -12,6 +12,8 @@ const LEAGUE_IDS = new Set([
 ]);
 const NOT_OFFICIAL = ['comp_friendlies'];
 const GOAL_TYPES = ['GOAL', 'PENALTY_GOAL', 'OWN_GOAL'] as const;
+const CARD_TYPES = ['YELLOW_CARD', 'RED_CARD', 'YELLOW_RED_CARD'] as const;
+const isGoal = (t: string) => (GOAL_TYPES as readonly string[]).includes(t);
 const MIN_ERA_SEASONS = 5;
 
 export interface AnalysisContext {
@@ -54,9 +56,9 @@ async function loadClubGames(teamIds: string[], keyOf: (teamId: string) => strin
       homeTeam: { select: { nameHe: true, nameEn: true } },
       awayTeam: { select: { nameHe: true, nameEn: true } },
       events: {
-        where: { type: { in: [...GOAL_TYPES] } },
+        where: { type: { in: [...GOAL_TYPES, ...CARD_TYPES] } },
         select: {
-          type: true, minute: true, team: true, teamId: true, playerId: true,
+          type: true, minute: true, team: true, teamId: true, playerId: true, participantName: true,
           player: { select: { canonicalPlayerId: true, nameHe: true, nameEn: true } },
         },
       },
@@ -82,7 +84,7 @@ async function loadClubGames(teamIds: string[], keyOf: (teamId: string) => strin
     if (completed) {
       const list: ClubGoal[] = [];
       let ok = true;
-      for (const e of r.events) {
+      for (const e of r.events.filter((x) => isGoal(x.type))) {
         const side = sideOf(e, r);
         if (!side || e.minute == null) { ok = false; break; }
         const scorerKey = e.player?.canonicalPlayerId ?? e.playerId ?? null;
@@ -98,6 +100,24 @@ async function loadClubGames(teamIds: string[], keyOf: (teamId: string) => strin
       if (ok && list.filter((x) => x.forClub).length === gf && list.filter((x) => !x.forClub).length === ga) goals = list;
     }
 
+    let cards: ClubCard[] | null = null;
+    const cardEvents = r.events.filter((x) => !isGoal(x.type));
+    if (completed && cardEvents.length) {
+      const list: ClubCard[] = [];
+      for (const e of cardEvents) {
+        const side = sideOf(e, r);
+        if (!side) { list.length = 0; break; }
+        list.push({
+          minute: e.minute,
+          forClub: side === clubSide,
+          red: e.type !== 'YELLOW_CARD',
+          playerKey: e.player?.canonicalPlayerId ?? e.playerId ?? null,
+          playerHe: e.player?.nameHe || e.participantName || e.player?.nameEn || null,
+        });
+      }
+      if (list.length) cards = list;
+    }
+
     const oppId = atHome ? r.awayTeamId : r.homeTeamId;
     const opp = atHome ? r.awayTeam : r.homeTeam;
     out.push({
@@ -111,7 +131,7 @@ async function loadClubGames(teamIds: string[], keyOf: (teamId: string) => strin
       opponentHe: opp.nameHe || opp.nameEn,
       venueKey: r.venueId ?? r.venueNameHe ?? null,
       venueHe: r.venue?.nameHe || r.venueNameHe || null,
-      gf, ga, goals, hasLineups,
+      gf, ga, goals, hasLineups, cards,
     });
   }
   return out;

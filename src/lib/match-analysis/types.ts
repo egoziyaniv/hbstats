@@ -12,6 +12,14 @@ export interface ClubGoal {
   bySub: boolean | null; // null when the game has no lineups
 }
 
+export interface ClubCard {
+  minute: number | null;
+  forClub: boolean; // shown to a club player
+  red: boolean; // straight red or second yellow
+  playerKey: string | null;
+  playerHe: string | null;
+}
+
 export interface ClubGame {
   id: string;
   date: Date;
@@ -27,6 +35,7 @@ export interface ClubGame {
   ga: number | null;
   goals: ClubGoal[] | null; // null = goal minutes incomplete
   hasLineups: boolean;
+  cards: ClubCard[] | null; // null = the game has no card data
 }
 
 export interface LeagueGame {

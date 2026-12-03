@@ -53,3 +53,39 @@ export const inLeagueEra = (target: ClubGame, leagueFrom: number | null) =>
   leagueFrom != null && target.competitionId === 'comp_liga_haal' && target.seasonYear >= leagueFrom;
 
 export const leagueCoverageHe = (leagueFrom: number) => `בליגה הבכירה מאז ${seasonHe(leagueFrom)}`;
+
+/** 30.11.2026 — the Israeli date form. */
+export const dateHe = (d: Date) =>
+  `${d.getUTCDate()}.${d.getUTCMonth() + 1}.${d.getUTCFullYear()}`;
+
+/** "4:0 מול מכבי נתניה, 30.11.2026" — a past game in one phrase, score from the club's side. */
+export const gameHe = (g: ClubGame) =>
+  `${scoreHe(g.gf!, g.ga!)} ${g.atHome ? 'בבית מול' : 'בחוץ מול'} ${g.opponentHe}, ${dateHe(g.date)}`;
+
+/** Hebrew ordinal (masculine) for small counts: 2 → "שני". */
+const ORD = ['', 'ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שביעי', 'שמיני', 'תשיעי', 'עשירי'];
+export const ordHe = (n: number) => ORD[n] ?? `ה-${n}`;
+
+export const recordHe = (games: ClubGame[]) => {
+  const w = games.filter((x) => resultOf(x) === 'W').length;
+  const d = games.filter((x) => resultOf(x) === 'D').length;
+  return { w, d, l: games.length - w - d };
+};
+
+/**
+ * First season of the unbroken run of seasons (up to `upTo`) in which at least MIN_COVERAGE of
+ * the club's played games carry card data. Null when that run is shorter than three seasons.
+ * The season of `upTo` itself is still running and is not judged.
+ */
+export function cardEraStart(games: ClubGame[], upTo: number): number | null {
+  const bySeason = new Map<number, ClubGame[]>();
+  for (const g of games) {
+    if (!played(g) || g.seasonYear >= upTo) continue;
+    const a = bySeason.get(g.seasonYear);
+    if (a) a.push(g);
+    else bySeason.set(g.seasonYear, [g]);
+  }
+  let from: number | null = null;
+  for (let y = upTo - 1; bySeason.has(y) && coverage(bySeason.get(y)!, (g) => g.cards != null) >= MIN_COVERAGE; y -= 1) from = y;
+  return from != null && upTo - from >= 3 ? from : null;
+}

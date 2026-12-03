@@ -1,4 +1,4 @@
-import type { ClubGame, ClubGoal, DetectorInput, LeagueGame } from '@/lib/match-analysis/types';
+import type { ClubCard, ClubGame, ClubGoal, DetectorInput, LeagueGame } from '@/lib/match-analysis/types';
 
 let seq = 0;
 const start = new Date('2000-01-01T00:00:00Z').getTime();
@@ -22,6 +22,7 @@ export function g(p: Partial<ClubGame> = {}): ClubGame {
     ga: 0,
     goals: null,
     hasLineups: false,
+    cards: null,
     ...p,
   };
 }
@@ -57,4 +58,9 @@ export function lg(homeKey: string, awayKey: string, hs: number, as: number, sea
 
 export function input(target: ClubGame, history: ClubGame[], extra: Partial<DetectorInput> = {}): DetectorInput {
   return { kind: 'POST', target, history, league: [], leagueFrom: null, clubHe: 'הפועל באר שבע', ...extra };
+}
+
+/** A red card shown to a club player (or to the opponent with forClub false). */
+export function red(minute: number, playerKey = 'p1', forClub = true): ClubCard {
+  return { minute, forClub, red: true, playerKey, playerHe: `שחקן ${playerKey}` };
 }

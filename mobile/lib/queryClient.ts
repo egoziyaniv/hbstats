@@ -35,7 +35,7 @@ export const persister = createAsyncStoragePersister({
 // Query-key roots that hold per-user data. These must never be written to the
 // on-disk persisted cache (would leak one user's data to the next / to a guest)
 // and are cleared on login/logout.
-export const USER_QUERY_KEYS = ['preferences', 'home'];
+export const USER_QUERY_KEYS = ['preferences', 'home', 'admin'];
 
 function isUserQuery(query: Query): boolean {
   return USER_QUERY_KEYS.includes(String(query.queryKey?.[0]));

@@ -130,6 +130,22 @@ export default function PreferencesScreen() {
         </Card>
       </Section>
 
+      {user?.role === 'ADMIN' ? (
+        <Section title="ניהול">
+          <Card>
+            <Text style={{ color: theme.ink[700], fontSize: 13, marginBottom: 12, textAlign: 'right', writingDirection: 'rtl' }}>
+              אישור ופרסום של ניתוחי משחק, וקישור לממשק הניהול המלא.
+            </Text>
+            <Pressable
+              onPress={() => router.push('/admin' as any)}
+              style={{ backgroundColor: brand.accent, borderRadius: 10, paddingVertical: 11, alignItems: 'center' }}
+            >
+              <Text style={{ color: 'white', fontWeight: '800' }}>כניסה לאזור הניהול</Text>
+            </Pressable>
+          </Card>
+        </Section>
+      ) : null}
+
       <Section title="צבע מותג">
         <Card>
           <Text style={{ color: theme.ink[700], fontSize: 13, marginBottom: 12, textAlign: 'right', writingDirection: 'rtl' }}>

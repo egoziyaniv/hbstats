@@ -1333,3 +1333,39 @@ export interface ClubEuropeCampaign {
 export interface ClubEuropePayload {
   campaigns: ClubEuropeCampaign[];
 }
+
+// ── Admin (app) ────────────────────────────────────────────────────────────
+export interface AdminAnalysisFact {
+  key: string;
+  kind: 'POST' | 'PRE';
+  scope: 'club' | 'league';
+  coverageHe: string;
+  rarity: number;
+  textHe: string;
+  evidenceGameIds: string[];
+  removed?: boolean;
+}
+
+export interface AdminAnalysisItem {
+  id: string;
+  kind: 'POST' | 'PRE';
+  gameId: string;
+  editorGameId: string;
+  gameDate: string;
+  headline: string;
+  status: 'DRAFT' | 'PUBLISHED';
+  titleHe: string;
+  bodyHe: string;
+  facts: AdminAnalysisFact[];
+  aiGenerated: boolean;
+  scoreChanged: boolean;
+  unknownNumbers: string[];
+  updatedAt: string;
+  publishedAt: string | null;
+}
+
+export interface AdminAnalysesOverview {
+  drafts: AdminAnalysisItem[];
+  published: AdminAnalysisItem[];
+  counts: { DRAFT: number; PUBLISHED: number };
+}
