@@ -30,7 +30,7 @@ async function firecrawl(url, opts = {}, attempt = 1) {
     ? `${url}#tab:statistics`
     : url;
   try {
-    const res = await fetch('https://api.firecrawl.dev/v1/scrape', {
+    const res = await fetch('https://api.firecrawl.dev/v2/scrape', {
       method: 'POST',
       headers: { 'Authorization': `Bearer ${API_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -140,14 +140,14 @@ async function findGameByTeams(homeName, awayName) {
 }
 
 async function findTeamUrl(teamNameEn) {
-  const res = await fetch('https://api.firecrawl.dev/v1/search', {
+  const res = await fetch('https://api.firecrawl.dev/v2/search', {
     method: 'POST',
     headers: { 'Authorization': `Bearer ${API_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ query: `site:sofascore.com football/team ${teamNameEn}`, limit: 5 }),
   });
   const text = await res.text();
   let data; try { data = JSON.parse(text); } catch { return null; }
-  const results = data?.data || [];
+  const results = data?.data?.web || [];
   for (const r of results) {
     if (!r.url) continue;
     const m = r.url.match(/sofascore\.com\/football\/team\/([a-z0-9-]+)\/(\d+)\b/);

@@ -71,7 +71,7 @@ const firstInitial = (s) => (norm(s)[0] || '');
 // JSON string result. This is how we reach api.sofascore.com (CF-blocked for our
 // datacenter IP) — same-origin fetch from the loaded page.
 async function fcEval(pageUrl, script) {
-  const res = await fetch('https://api.firecrawl.dev/v1/scrape', {
+  const res = await fetch('https://api.firecrawl.dev/v2/scrape', {
     method: 'POST',
     headers: { Authorization: `Bearer ${FC_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({

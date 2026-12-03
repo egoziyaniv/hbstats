@@ -27,7 +27,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function firecrawl(url, attempt = 1) {
   try {
-    const res = await fetch('https://api.firecrawl.dev/v1/scrape', {
+    const res = await fetch('https://api.firecrawl.dev/v2/scrape', {
       method: 'POST',
       headers: { 'Authorization': `Bearer ${API_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ url, formats: ['markdown'], waitFor: 5000, onlyMainContent: false }),
@@ -46,13 +46,13 @@ async function firecrawl(url, attempt = 1) {
 }
 
 async function firecrawlSearch(query) {
-  const res = await fetch('https://api.firecrawl.dev/v1/search', {
+  const res = await fetch('https://api.firecrawl.dev/v2/search', {
     method: 'POST',
     headers: { 'Authorization': `Bearer ${API_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ query, limit: 5 }),
   });
   const text = await res.text();
-  try { return JSON.parse(text)?.data || []; } catch { return []; }
+  try { return JSON.parse(text)?.data?.web || []; } catch { return []; }
 }
 
 async function findTeamUrl(teamNameEn) {

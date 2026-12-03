@@ -39,7 +39,7 @@ if (!API_KEY) { console.error('Missing FIRECRAWL_API_KEY env var'); process.exit
 
 async function firecrawl(url, attempt = 1) {
   try {
-    const res = await fetch('https://api.firecrawl.dev/v1/scrape', {
+    const res = await fetch('https://api.firecrawl.dev/v2/scrape', {
       method: 'POST',
       headers: { 'Authorization': `Bearer ${API_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ url, formats: ['markdown'], waitFor: 5000, onlyMainContent: false }),
@@ -251,7 +251,7 @@ async function discoverHbsUrls() {
 
 async function firecrawlSearch(query, limit = 3, attempt = 1) {
   try {
-    const res = await fetch('https://api.firecrawl.dev/v1/search', {
+    const res = await fetch('https://api.firecrawl.dev/v2/search', {
       method: 'POST',
       headers: { 'Authorization': `Bearer ${API_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ query, limit }),
@@ -263,7 +263,7 @@ async function firecrawlSearch(query, limit = 3, attempt = 1) {
       if (attempt < 2) { await sleep(2000); return firecrawlSearch(query, limit, attempt + 1); }
       return [];
     }
-    return data?.data || [];
+    return data?.data?.web || [];
   } catch (e) {
     console.error('  search exception:', e.message);
     if (attempt < 2) { await sleep(2000); return firecrawlSearch(query, limit, attempt + 1); }

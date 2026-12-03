@@ -49,7 +49,7 @@ async function fcFetch(urls) {
     `(async()=>{const U=${JSON.stringify(urls)};const out=[];` +
     `for(const u of U){try{const r=await fetch(u);out.push({status:r.status,body:await r.text()});}catch(e){out.push({status:0,body:'',error:String(e)});}}` +
     `return JSON.stringify(out);})()`;
-  const res = await fetch('https://api.firecrawl.dev/v1/scrape', {
+  const res = await fetch('https://api.firecrawl.dev/v2/scrape', {
     method: 'POST',
     headers: { Authorization: `Bearer ${FC}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ url: RENDER_PAGE, proxy: 'stealth', waitFor: 6000, formats: ['markdown'], actions: [{ type: 'wait', milliseconds: 3500 }, { type: 'executeJavascript', script }] }),

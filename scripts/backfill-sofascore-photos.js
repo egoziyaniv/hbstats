@@ -66,7 +66,7 @@ async function fetchImages(ids) {
     `const b=new Uint8Array(await r.arrayBuffer());let s='';for(let i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);` +
     `out[id]={status:200,ct:r.headers.get('content-type'),b64:btoa(s)};}catch(e){out[id]={err:String(e)};}}` +
     `return JSON.stringify(out);})()`;
-  const res = await fetch('https://api.firecrawl.dev/v1/scrape', {
+  const res = await fetch('https://api.firecrawl.dev/v2/scrape', {
     method: 'POST',
     headers: { Authorization: `Bearer ${FC_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({

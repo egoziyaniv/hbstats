@@ -43,7 +43,7 @@ const IFA_RENDER_URL = process.env.IFA_RENDER_URL || 'https://www.football.org.i
 // result. Throws on a Firecrawl transport error.
 async function fcRenderJs(script) {
   if (!FC_KEY) throw new Error('Missing FIRECRAWL_API_KEY');
-  const res = await fetch('https://api.firecrawl.dev/v1/scrape', {
+  const res = await fetch('https://api.firecrawl.dev/v2/scrape', {
     method: 'POST',
     headers: { Authorization: `Bearer ${FC_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({

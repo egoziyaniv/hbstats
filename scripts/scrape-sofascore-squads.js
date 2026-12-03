@@ -83,7 +83,7 @@ async function fetchSquads(ssIds) {
     `id:p.id,name:p.name,firstName:p.firstName,lastName:p.lastName,jerseyNumber:p.jerseyNumber,` +
     `position:p.position,dob:p.dateOfBirthTimestamp,country:p.country&&p.country.name,underage:p.underage};})};` +
     `}catch(e){out[id]={err:String(e)};}}return JSON.stringify(out);})()`;
-  const res = await fetch('https://api.firecrawl.dev/v1/scrape', {
+  const res = await fetch('https://api.firecrawl.dev/v2/scrape', {
     method: 'POST',
     headers: { Authorization: `Bearer ${FC_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
