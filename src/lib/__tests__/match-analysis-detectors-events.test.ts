@@ -17,7 +17,7 @@ describe('heavyScore', () => {
     const t = g({ gf: 0, ga: 4, atHome: false, seasonYear: 2026, opponentKey: 'net', opponentHe: 'נתניה' });
     const facts = heavyScore(input(t, [old, ...filler, ...meetings]));
     const overall = facts.find((f) => f.key === 'heavy-against')!;
-    expect(overall.textHe).toContain('לראשונה מאז 5:1');
+    expect(overall.textHe).toContain('לראשונה מאז הפסד 5:1');
     expect(overall.textHe).toContain('ספגה 4 שערים או יותר');
     expect(overall.numbers.gamesSince).toBe(33);
     const opp = facts.find((f) => f.key === 'heavy-against-opponent')!;
@@ -58,7 +58,7 @@ describe('badRuns', () => {
     const facts = badRuns(input(g({ gf: null, ga: null }), hist, { kind: 'PRE' }));
     const all = facts.find((f) => f.key === 'run-loss-all')!;
     expect(all.textHe).toContain('מגיעה אחרי 4 הפסדים ברצף בכל המסגרות; הפסד נוסף יהיה החמישי ברצף — שיא שלילי למועדון');
-    expect(facts.find((f) => f.key === 'form')!.textHe).toContain('ה 1:0 מול יריב');
+    expect(facts.find((f) => f.key === 'form')!.textHe).toContain('הפסד 1:0 מול יריב');
   });
   it('marks a win that ends a long winless run', () => {
     const facts = badRuns(input(W(), [W(), L(), g({ gf: 1, ga: 1 }), L(), L()]));
@@ -83,7 +83,7 @@ describe('redCards', () => {
     const facts = redCards(input(t, hist));
     const early = facts.find((f) => f.key === 'red-early')!;
     expect(early.textHe).toContain('הורחק כבר בדקה 4');
-    expect(early.textHe).toContain(`הפעם הראשונה מאז 2:1 בבית מול מכבי, ${dateHe(earlier.date)}`);
+    expect(early.textHe).toContain(`הפעם הראשונה מאז הפסד 2:1 בבית מול מכבי, ${dateHe(earlier.date)}`);
     expect(early.textHe).toContain('עד הדקה ה-15');
     const player = facts.find((f) => f.key === 'red-player')!;
     expect(player.textHe).toContain('האדום ה-3 של שחקן vitor');
@@ -113,7 +113,7 @@ describe('opponent (losses and the run against them)', () => {
     const hist = [W(O), L(O), L({ ...O, atHome: false }), L(O), L(O)];
     const facts = opponent(input(g({ ...O, gf: null, ga: null }), hist, { kind: 'PRE' }));
     expect(facts.find((f) => f.key === 'opponent-run')!.textHe).toBe('הפועל באר שבע הפסידה ב-4 המפגשים האחרונים מול נתניה');
-    expect(facts.find((f) => f.key === 'opponent-recent')!.textHe).toContain('1:0 בחוץ');
+    expect(facts.find((f) => f.key === 'opponent-recent')!.textHe).toContain('הפסד 1:0 בחוץ');
     expect(facts.find((f) => f.key === 'opponent-side-record')!.textHe).toContain('בבית מול נתניה: 1 ניצחונות, 0 תיקו ו-3 הפסדים');
   });
 });

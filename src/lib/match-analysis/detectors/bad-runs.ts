@@ -1,5 +1,5 @@
 import type { ClubGame, Detector, Fact } from '../types';
-import { dateHe, ordHe, played, resultOf, scoreHe, seasonHe } from '../util';
+import { dateHe, ordHe, played, resultOf, resultScoreHe, seasonHe } from '../util';
 
 interface Run { length: number; first: ClubGame; last: ClubGame }
 
@@ -120,10 +120,9 @@ export const badRuns: Detector = ({ kind, target, history, clubHe }) => {
 
   if (kind === 'PRE' && base.length >= 5) {
     const last5 = base.slice(-5);
-    const letter = { W: 'נ', D: 'ת', L: 'ה' } as const;
     facts.push({
       key: 'form', kind, scope: 'club', coverageHe: 'חמשת המשחקים הרשמיים האחרונים', rarity: 0.5,
-      textHe: `הכושר בחמשת המשחקים האחרונים (מהישן לחדש): ${last5.map((x) => `${letter[resultOf(x)!]} ${scoreHe(x.gf!, x.ga!)} מול ${x.opponentHe}`).join(' · ')}`,
+      textHe: `הכושר בחמשת המשחקים האחרונים (מהישן לחדש): ${last5.map((x) => `${resultScoreHe(x)} מול ${x.opponentHe}`).join(' · ')}`,
       numbers: Object.fromEntries(last5.map((x, i) => [`g${i + 1}`, `${x.gf}-${x.ga}`])),
       evidenceGameIds: last5.map((x) => x.id),
     });

@@ -58,9 +58,13 @@ export const leagueCoverageHe = (leagueFrom: number) => `בליגה הבכירה
 export const dateHe = (d: Date) =>
   `${d.getUTCDate()}.${d.getUTCMonth() + 1}.${d.getUTCFullYear()}`;
 
-/** "4:0 מול מכבי נתניה, 30.11.2026" — a past game in one phrase, score from the club's side. */
+/** "הפסד 4:0" — the result word keeps the Hebrew score order from being misread. */
+export const resultScoreHe = (g: { gf: number | null; ga: number | null }) =>
+  `${{ W: 'ניצחון', D: 'תיקו', L: 'הפסד' }[resultOf(g)!]} ${scoreHe(g.gf!, g.ga!)}`;
+
+/** "הפסד 4:0 בחוץ מול מכבי נתניה, 30.11.2026" — a past game in one phrase, score from the club's side. */
 export const gameHe = (g: ClubGame) =>
-  `${scoreHe(g.gf!, g.ga!)} ${g.atHome ? 'בבית מול' : 'בחוץ מול'} ${g.opponentHe}, ${dateHe(g.date)}`;
+  `${resultScoreHe(g)} ${g.atHome ? 'בבית מול' : 'בחוץ מול'} ${g.opponentHe}, ${dateHe(g.date)}`;
 
 /** Hebrew ordinal (masculine) for small counts: 2 → "שני". */
 const ORD = ['', 'ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שביעי', 'שמיני', 'תשיעי', 'עשירי'];

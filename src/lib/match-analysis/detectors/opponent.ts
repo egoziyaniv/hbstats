@@ -1,5 +1,5 @@
 import type { Detector, Fact } from '../types';
-import { dateHe, played, recordHe, resultOf, scoreHe, seasonHe } from '../util';
+import { dateHe, played, recordHe, resultOf, resultScoreHe, scoreHe, seasonHe } from '../util';
 
 /** The opponent and the ground: first win (ever / in years), biggest-ever win; PRE: the head-to-head record. */
 export const opponent: Detector = ({ kind, target, history, clubHe }) => {
@@ -20,7 +20,7 @@ export const opponent: Detector = ({ kind, target, history, clubHe }) => {
     const last = meetings[meetings.length - 1];
     facts.push({
       key: 'opponent-record', kind, scope: 'club', coverageHe: 'בתולדות המועדון', rarity: 0.5,
-      textHe: `מאזן מול ${opp}: ${w} ניצחונות, ${d} תיקו ו-${l} הפסדים ב-${meetings.length} מפגשים; האחרון: ${scoreHe(last.gf!, last.ga!)} ב-${seasonHe(last.seasonYear)}`,
+      textHe: `מאזן מול ${opp}: ${w} ניצחונות, ${d} תיקו ו-${l} הפסדים ב-${meetings.length} מפגשים; האחרון: ${resultScoreHe(last)} ב-${seasonHe(last.seasonYear)}`,
       numbers: { wins: w, draws: d, losses: l, meetings: meetings.length, lastGf: last.gf!, lastGa: last.ga!, lastSeason: seasonHe(last.seasonYear) },
       evidenceGameIds: meetings.slice(-5).map((m) => m.id),
     });
@@ -28,7 +28,7 @@ export const opponent: Detector = ({ kind, target, history, clubHe }) => {
       const recent = meetings.slice(-5);
       facts.push({
         key: 'opponent-recent', kind, scope: 'club', coverageHe: 'בתולדות המועדון', rarity: 0.5,
-        textHe: `המפגשים האחרונים מול ${opp} (מהישן לחדש): ${recent.map((m) => `${scoreHe(m.gf!, m.ga!)} ${m.atHome ? 'בבית' : 'בחוץ'} (${dateHe(m.date)})`).join(' · ')}`,
+        textHe: `המפגשים האחרונים מול ${opp} (מהישן לחדש): ${recent.map((m) => `${resultScoreHe(m)} ${m.atHome ? 'בבית' : 'בחוץ'} (${dateHe(m.date)})`).join(' · ')}`,
         numbers: Object.fromEntries(recent.map((m, i) => [`m${i + 1}`, `${m.gf}-${m.ga}`])),
         evidenceGameIds: recent.map((m) => m.id),
       });
@@ -106,7 +106,7 @@ export const opponent: Detector = ({ kind, target, history, clubHe }) => {
         if (target.seasonYear - w.seasonYear >= 5) {
           facts.push({
             key: 'opponent-biggest-loss', kind, scope: 'club', coverageHe: 'בתולדות המועדון', rarity: Math.min(0.8, 0.45 + (target.seasonYear - w.seasonYear) / 30),
-            textHe: `ההפסד הגדול ביותר ל${opp} מאז ${scoreHe(w.gf!, w.ga!)} ב-${dateHe(w.date)}`,
+            textHe: `ההפסד הגדול ביותר ל${opp} מאז הפסד ${scoreHe(w.gf!, w.ga!)} ב-${dateHe(w.date)}`,
             numbers: { since: dateHe(w.date) }, evidenceGameIds: [w.id, target.id],
           });
         }

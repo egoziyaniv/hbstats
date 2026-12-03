@@ -171,7 +171,7 @@ describe('opponent', () => {
   it('gives the head-to-head before the game', () => {
     const history = [g({ gf: 2, ga: 1, seasonYear: 2018 }), g({ gf: 0, ga: 0, seasonYear: 2019 })];
     const [f] = opponent(input(g({ gf: null, ga: null }), history, { kind: 'PRE' }));
-    expect(f.textHe).toBe('מאזן מול יריב: 1 ניצחונות, 1 תיקו ו-0 הפסדים ב-2 מפגשים; האחרון: 0:0 ב-2019/20');
+    expect(f.textHe).toBe('מאזן מול יריב: 1 ניצחונות, 1 תיקו ו-0 הפסדים ב-2 מפגשים; האחרון: תיקו 0:0 ב-2019/20');
   });
 });
 
