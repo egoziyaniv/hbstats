@@ -34,6 +34,7 @@ const SOURCE_LABEL: Record<string, string> = {
   'sofascore': 'Sofascore',
   'fotmob': 'FotMob',
   'admin': 'אדמין',
+  'press-maariv': 'מעריב',
 };
 
 function averageRating(ratings: PlayerRow['ratings']): number | null {

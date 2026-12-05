@@ -8,7 +8,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 
-const KNOWN_SOURCES = ['api-football', 'sofascore', 'fotmob', 'admin'] as const;
+const KNOWN_SOURCES = ['api-football', 'sofascore', 'fotmob', 'admin', 'press-maariv'] as const;
 
 export async function GET(_req: NextRequest, { params: paramsPromise }: { params: Promise<{ gameId: string }> }) {
   const params = await paramsPromise;

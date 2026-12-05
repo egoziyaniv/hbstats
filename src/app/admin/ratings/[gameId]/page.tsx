@@ -6,7 +6,7 @@ import AdminRatingsEditor from '@/components/AdminRatingsEditor';
 
 export const dynamic = 'force-dynamic';
 
-const SOURCES = ['api-football', 'sofascore', 'fotmob', 'admin'] as const;
+const SOURCES = ['api-football', 'sofascore', 'fotmob', 'admin', 'press-maariv'] as const;
 
 export default async function AdminRatingsForGamePage({ params: paramsPromise }: { params: Promise<{ gameId: string }> }) {
   const params = await paramsPromise;
