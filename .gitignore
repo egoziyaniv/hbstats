@@ -80,3 +80,12 @@ docs/hbs_chat*
 
 # HPT museum pages saved by hand (private source material — never commit)
 docs/HPT/
+
+# Firebase Android config (API key + project ids) — the repo is public, keep it local
+mobile/google-services.json
+
+# Copies of CLAUDE.md / the superpowers skills for other agent tools (Codex etc.) — local only
+AGENTS.md
+.agents/skills/*
+!.agents/skills/caveman*/
+!.agents/skills/cavecrew/
