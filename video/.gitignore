@@ -1,0 +1,5 @@
+node_modules/
+out/
+.hyperframes/
+remotion/public/intro.mp4
+*.mp4
