@@ -3,3 +3,7 @@ out/
 .hyperframes/
 remotion/public/intro.mp4
 *.mp4
+# Regenerated / third-party media (Pixabay SFX may not be redistributed as files)
+remotion/public/sfx/
+remotion/public/music/
+remotion/public/shots/

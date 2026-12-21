@@ -1,5 +1,6 @@
 import React from 'react';
 import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
+import { useExit } from './useExit';
 import { C, STATS } from '../theme';
 import { Backdrop } from './Backdrop';
 
@@ -18,7 +19,7 @@ export const Numbers: React.FC = () => {
   const head = spring({ frame: f - 4, fps, config: { damping: 18, stiffness: 120 } });
   const kicker = interpolate(f, [0, 12], [0, 1], { extrapolateRight: 'clamp' });
   const seasons = interpolate(f, [6, 40], [0, STATS.seasons], { easing: Easing.out(Easing.cubic), extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const exit = interpolate(f, [104, 120], [1, 0.94], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const exit = useExit();
 
   return (
     <AbsoluteFill>

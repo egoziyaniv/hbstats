@@ -8,7 +8,7 @@ export const Outro: React.FC = () => {
   const logo = spring({ frame: f - 6, fps, config: { damping: 14, stiffness: 110 } });
   const pill = spring({ frame: f - 26, fps, config: { damping: 13 } });
   const sub = interpolate(f, [38, 52], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const drift = interpolate(f, [0, 105], [1, 1.035]);
+  const drift = interpolate(f, [0, 150], [1, 1.04]);
 
   return (
     <AbsoluteFill style={{ background: `radial-gradient(ellipse 80% 80% at 50% 45%, #ffffff 0%, ${C.paper} 60%, #e6e8ef 100%)` }}>
