@@ -6,14 +6,14 @@
     #one-ball { position: absolute; left: 454px; top: 554px; width: 92px; height: 92px; border-radius: 50%; background: #1D2731; }
     #one-line { position: absolute; left: 578px; top: 412px; width: 1200px; font-size: 248px; line-height: 300px; font-weight: 900; letter-spacing: -0.035em; white-space: nowrap; }
     #one-line span { display: inline-block; }
-    #one-game { position: absolute; left: 578px; top: 726px; width: 1200px; font-size: 50px; font-weight: 700; line-height: 1.35; }
-    #one-game small { display: block; font-size: 40px; font-weight: 400; color: #66707C; }
+    #one-game { position: absolute; left: 578px; top: 726px; width: 1200px; font-size: 68px; font-weight: 700; line-height: 1.3; white-space: nowrap; }
+    #one-game small { display: block; font-size: 52px; font-weight: 400; color: #66707C; }
     #one-score { display: inline-flex; gap: 8px; margin: 0 14px; color: #E31E24; }
   </style>
   <div id="root" data-composition-id="one" data-width="1920" data-height="1080">
     <div id="one-shadow"></div>
     <div id="one-line"><span id="one-w1">משחק</span> <span id="one-w2">אחד</span></div>
-    <div id="one-game"><span id="one-r1">הפועל תל אביב<b id="one-score"><i style="font-style:normal">1</i><i style="font-style:normal">:</i><i style="font-style:normal">0</i></b>הפועל פתח תקווה</span><small id="one-r2">גביע המדינה, 1945. המשחק הראשון במאגר.</small></div>
+    <div id="one-game"><span id="one-r1">הפועל תל אביב<b id="one-score"><i style="font-style:normal">1</i><i style="font-style:normal">:</i><i style="font-style:normal">0</i></b>הפועל פתח תקווה</span><small><span id="one-r2">גמר גביע המדינה, 1945.</span> <span id="one-r3">המשחק הראשון אצלנו.</span></small></div>
     <div id="one-ball" data-layout-allow-overlap></div>
   </div>
   <script>
@@ -28,11 +28,12 @@
       t += 2 * up; up *= 0.6;
     });
     tl.fromTo("#one-shadow", { opacity: 0, scaleX: 0.4 }, { opacity: 0.16, scaleX: 1, duration: 0.5, ease: "power2.in" }, 0);
-    // Each word lands on a bounce
-    tl.fromTo("#one-w1", { opacity: 0, filter: "blur(10px)", x: 40 }, { opacity: 1, filter: "blur(0px)", x: 0, duration: 0.2, ease: "power4.out" }, 0.5);
-    tl.fromTo("#one-w2", { opacity: 0, filter: "blur(10px)", x: 40 }, { opacity: 1, filter: "blur(0px)", x: 0, duration: 0.2, ease: "power4.out" }, 1.1);
-    tl.fromTo("#one-r1", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 1.7);
-    tl.fromTo("#one-r2", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 2.1);
+    // The headline is there from frame 0; the ball is its missing period. Facts land on the bounces.
+    tl.fromTo("#one-line", { y: 0 }, { y: 14, duration: 0.05, ease: "power2.out", immediateRender: false }, 0.5);
+    tl.to("#one-line", { y: 0, duration: 0.3, ease: "power2.out" }, 0.55);
+    tl.fromTo("#one-r1", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.9);
+    tl.fromTo("#one-r2", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 1.7);
+    tl.fromTo("#one-r3", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 2.4);
     tl.to("#one-line, #one-game, #one-shadow", { opacity: 0, filter: "blur(10px)", duration: 0.2, ease: "power2.in" }, 3.75);
     window.__timelines["one"] = tl;
   </script>

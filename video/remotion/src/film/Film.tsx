@@ -28,7 +28,8 @@ const Dots: React.FC<{ t: number }> = ({ t }) => {
 
 // Real games, pinned to their own dot while the camera is close.
 const PINS: [number, string, [number, number], string][] = [
-  [1, 'הפועל באר שבע', [5, 4], 'הפועל מפלסים'], [40, 'הפועל באר שבע', [0, 3], 'הפועל קריית מלאכי'], [110, 'ס.כ. נס ציונה', [0, 2], 'הפועל באר שבע'], [200, 'בית״ר ירושלים', [1, 1], 'הפועל באר שבע'], [300, 'הפועל באר שבע', [3, 1], 'הפועל גבעתיים'],
+  // State Cup finals; the index is the game's place in dots.json
+  [23, 'מכבי פתח תקווה', [1, 0], 'מכבי תל אביב'], [136, 'מכבי תל אביב', [4, 3], 'הפועל פתח תקווה'], [259, 'הפועל חיפה', [1, 0], 'מכבי חיפה'],
 ];
 const River: React.FC<{ t: number }> = ({ t }) => {
   const c = river(t), sx = (x: number) => (x - c.x) * c.z + W / 2, sy = (y: number) => (y - c.y) * c.z + H / 2, close = cl((c.z - 4.2) / 1.2), leave = 1 - p(t, 13.75, 14.05);
@@ -39,16 +40,16 @@ const River: React.FC<{ t: number }> = ({ t }) => {
       return <div key={y} style={abs({ left: x - 150, width: 300, textAlign: 'center', top: Math.min(1034, sy(1010) + 10 + c.z * 4), fontSize: lerp(30, 58, close), lineHeight: 1, fontWeight: dec ? 800 : 500, color: dec ? C.ink : C.mute, opacity: o })}>{y}</div>;
     })}
     {PINS.map(([i, h, s, a], j) => {
-      const k = out(p(t, TA[i] + 0.32, TA[i] + 0.6)), o = k * close; if (o <= 0.01) return null; const x = sx(RX[i]), y = sy(RY[i]), up = 190 + (j % 3) * 96;
+      const k = out(p(t, TA[i] + 0.32, TA[i] + 0.6)), next = PINS[j + 1], o = k * close * (next ? 1 - p(t, TA[next[0]] + 0.2, TA[next[0]] + 0.36) : 1 - p(t, 8.05, 8.25)); if (o <= 0.01) return null; const x = sx(RX[i]), y = sy(RY[i]), up = 240;
       return <React.Fragment key={i}>
         <div style={abs({ left: x - 1.5, top: y - 1.95 * c.z - up * k, width: 3, height: up * k, background: C.red, opacity: o })} />
-        <div style={abs({ left: x - 8, top: y - 1.95 * c.z - up - 62, fontSize: 46, fontWeight: 700, whiteSpace: 'nowrap', opacity: o, background: C.paper, padding: '0 8px' })}><Score h={h} s={s} a={a} /></div>
+        <div style={abs({ left: x - 8, top: y - 1.95 * c.z - up - 98, fontSize: 52, fontWeight: 700, whiteSpace: 'nowrap', opacity: o, background: C.paper, padding: '0 8px', lineHeight: 1.15 })}><small style={{ display: 'block', fontSize: 34, fontWeight: 500, color: C.mute }}>גמר גביע המדינה</small><Score h={h} s={s} a={a} /></div>
       </React.Fragment>;
     })}
     {t > 10.9 && <div style={abs({ left: 90, top: 96, opacity: cl((t - 10.9) / 0.2) * leave, direction: 'ltr' })}>
       <div style={{ fontSize: 250, fontWeight: 900, letterSpacing: '-0.045em', lineHeight: 0.95, fontVariantNumeric: 'tabular-nums' }}>{fmt(t >= 13.2 ? N : n)}</div>
       <div style={{ fontSize: 92, fontWeight: 900, letterSpacing: '-0.03em', direction: 'rtl', textAlign: 'left' }}>משחקים.</div>
-      <div style={{ fontSize: 56, fontWeight: 800, direction: 'rtl', textAlign: 'left', marginTop: 14, color: C.red, opacity: p(t, 12.2, 12.4) }}>כל נקודה היא משחק.</div>
+      <div style={{ fontSize: 64, fontWeight: 800, direction: 'rtl', textAlign: 'left', marginTop: 14, color: C.red, opacity: p(t, 12.2, 12.4) }}>מ-1945 ועד היום.</div>
     </div>}
   </>;
 };
@@ -58,9 +59,9 @@ const Chart: React.FC<{ t: number }> = ({ t }) => {
   return <>
     <div style={abs({ left: 190, right: 60, top: 589, height: 2, background: C.ink, opacity: o * 0.25 })} />
     {[1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020].map((y) => <div key={y} style={abs({ left: yearX(y) - 60, width: 120, textAlign: 'center', top: 1020, fontSize: 30, fontWeight: 700, color: C.mute, opacity: o })}>{y}</div>)}
-    <div style={abs({ left: 60, top: 524, fontSize: 34, fontWeight: 800, opacity: o })}>ניצחון</div>
-    <div style={abs({ left: 60, top: 604, fontSize: 34, fontWeight: 800, color: C.mute, opacity: o })}>הפסד</div>
-    <Words t={t} at={19.0} end={21.5} text={['הפועל באר שבע.']} style={{ right: 90, top: 70, fontSize: 150, color: C.red }} />
+    <div style={abs({ left: 60, top: 500, fontSize: 40, fontWeight: 800, color: C.red, opacity: o })}>ניצחונות</div>
+    <div style={abs({ left: 60, top: 626, fontSize: 40, fontWeight: 800, color: C.mute, opacity: o })}>הפסדים</div>
+    <Words t={t} at={19.0} end={21.5} text={['למשל,', 'הפועל באר שבע.']} gap={0.25} colors={[C.ink, C.red]} style={{ right: 90, top: 76, fontSize: 128 }} />
     <Words t={t} at={19.5} end={21.5} text={[fmt(D.hbs), 'משחקים.']} style={{ right: 90, top: 226, fontSize: 96 }} />
     <Words t={t} at={21.5} end={23.8} text={['ומה', 'הניצחון', 'הכי', 'גדול?']} style={{ right: 90, top: 96, fontSize: 138 }} />
     <div style={abs({ left: sx - 34 * k, top: sy - 34 * k, width: 68 * k, height: 68 * k, borderRadius: 99, border: `5px solid ${C.ink}`, opacity: k })} />
@@ -75,8 +76,8 @@ const Match: React.FC<{ t: number }> = ({ t }) => {
     <div style={abs({ right: 100, top: 84, fontSize: 60, fontWeight: 800, opacity: a })}>10 במאי 1958. ליגה ב׳.</div>
     <div style={abs({ left: 830, width: 990, top: 232, direction: 'rtl', display: 'flex', alignItems: 'center', justifyContent: 'space-between', opacity: names })}>
       <span style={{ fontSize: 62, fontWeight: 800 }}>הפועל באר שבע</span><span style={{ fontSize: 62, fontWeight: 800, opacity: 0.75 }}>בית״ר יפו</span></div>
-    <div style={abs({ right: 84, top: 300, width: 640, height: 520, display: 'flex', alignItems: 'center', justifyContent: 'flex-start', fontSize: 560, lineHeight: 1, fontWeight: 900, letterSpacing: '-0.06em', transformOrigin: '80% 50%', transform: `scale(${1 + hit * 0.16})`, opacity: names, direction: 'ltr', fontVariantNumeric: 'tabular-nums' })}><span style={{ marginLeft: 'auto' }}>{done}</span></div>
-    <div style={abs({ left: 830, top: 300, height: 520, display: 'flex', alignItems: 'center', fontSize: 560, lineHeight: 1, fontWeight: 900, opacity: names * 0.42 })}>0</div>
+    <div style={abs({ right: 84, top: 318, width: 640, height: 520, display: 'flex', alignItems: 'center', justifyContent: 'flex-start', fontSize: 530, lineHeight: 1, fontWeight: 900, letterSpacing: '-0.06em', transformOrigin: '85% 88%', transform: `scale(${1 + hit * 0.07})`, opacity: names, direction: 'ltr', fontVariantNumeric: 'tabular-nums' })}><span style={{ marginLeft: 'auto' }}>{done}</span></div>
+    <div style={abs({ left: 830, top: 318, height: 520, display: 'flex', alignItems: 'center', fontSize: 530, lineHeight: 1, fontWeight: 900, opacity: names * 0.42 })}>0</div>
     <div style={abs({ left: 838, width: 982, top: 872, height: 10, background: 'rgba(255,255,255,.28)', opacity: names })}><div style={abs({ right: 0, top: 0, bottom: 0, width: `${(clock / 90) * 100}%`, background: '#fff' })} />
       {GOALS.map(([m]) => { const g = out(p(t, goalT(m), goalT(m) + 0.25)); return <i key={m} style={abs({ right: `${(m / 90) * 100}%`, top: 5 - 15 * g, width: 30 * g, height: 30 * g, marginRight: -15 * g, borderRadius: 99, background: '#fff' })} />; })}</div>
     <div style={abs({ right: 100, top: 912, fontSize: 62, fontWeight: 800, opacity: names, fontVariantNumeric: 'tabular-nums' })}>דקה {clock}</div>
@@ -96,8 +97,8 @@ const Board: React.FC<{ t: number }> = ({ t }) => {
       {CARDS.map((k) => { const r = rect(k), hh = k.w * k.asp, near = Math.abs(c.x - (k.c * (W + 40) + W / 2)) < 2300 && Math.abs(c.y - (k.r * (H + 40) + H / 2)) < 1400; if (!near && c.z > 0.95) return null;
         const s = k.at ? io(p(t, k.at - 0.1, k.at + 0.95)) * (k.scroll ?? 0) : 0, y = cl(((k.from ?? 0) + s) * hh, 0, hh - r.h);
         return <React.Fragment key={k.f}>
-          <div style={abs({ left: r.x, top: r.y, width: r.w, height: r.h, overflow: 'hidden', borderRadius: 34, background: '#fff', boxShadow: '0 0 0 1px rgba(29,39,49,.08), 0 24px 60px rgba(29,39,49,.12)' })}><Img src={staticFile(`cards/${k.f}.png`)} style={{ width: r.w, display: 'block', transform: `translateY(${-y}px)` }} /></div>
-          {k.word && <div style={abs({ left: k.c * (W + 40) + r.w + 130, width: W - r.w - 220, top: k.r * (H + 40), height: H, display: 'flex', flexDirection: 'column', justifyContent: 'center', fontSize: k.word.length > 1 ? 172 : 168, fontWeight: 900, letterSpacing: '-0.035em', lineHeight: 1, whiteSpace: 'nowrap' })}>{k.word.map((w, i) => <span key={w} style={{ color: i ? C.red : C.ink }}>{w}</span>)}</div>}
+          <div style={abs({ left: r.x, top: r.y, width: r.w, height: r.h, overflow: 'hidden', borderRadius: 34, background: k.f === 'pitch' ? '#1c8a4c' : k.f === 'hero' ? 'transparent' : '#fff', boxShadow: '0 0 0 1px rgba(29,39,49,.08), 0 24px 60px rgba(29,39,49,.12)' })}><Img src={staticFile(`cards/${k.f}.png`)} style={{ width: r.w, display: 'block', transform: `translateY(${-y}px)` }} /></div>
+          {k.word && <div style={abs({ left: k.c * (W + 40) + r.w + 60, width: W - r.w - 150, top: k.r * (H + 40), height: H, display: 'flex', flexDirection: 'column', justifyContent: 'center', fontSize: 144, fontWeight: 900, letterSpacing: '-0.035em', lineHeight: 1, whiteSpace: 'nowrap' })}>{k.word.map((w, i) => <span key={w} style={{ color: C.ink }}>{w}</span>)}{k.sub && <span style={{ fontSize: 58, fontWeight: 700, letterSpacing: '-0.01em', color: C.mute, marginTop: 26 }}>{k.sub}</span>}</div>}
         </React.Fragment>; })}
     </div></div>;
 };
@@ -105,12 +106,13 @@ const Board: React.FC<{ t: number }> = ({ t }) => {
 // The film's first ball comes back as the dot in the address.
 const drop = (t: number) => { const T = t - 42.5; if (T < 0) return -1 * (1 - Math.pow(p(t, 42, 42.5), 2)); let u = T, d = 0.3, h = 0.36; for (let i = 0; i < 4; i++) { if (u < 2 * d) { const q = (u - d) / d; return -h * (1 - q * q); } u -= 2 * d; d *= 0.6; h *= 0.36; } return 0; };
 const End: React.FC<{ t: number }> = ({ t }) => {
-  const k = p(t, 41.15, 41.5);
+  const k = p(t, 41.15, 41.45);
   return <>
     <Img src={staticFile('statsai-logo-full.png')} style={abs({ left: LOGO.x, top: LOGO.y, width: LOGO.w, opacity: k })} />
-    <div style={abs({ left: 0, right: 0, top: 640, textAlign: 'center', direction: 'ltr', fontSize: 172, fontWeight: 800, letterSpacing: '-0.035em', lineHeight: '220px' })}>
-      {['statsai', '•', 'co.il'].map((w, i) => { const q = out(p(t, 41.5 + i * 0.12, 41.75 + i * 0.12)); return i === 1 ? <i key={i} style={{ display: 'inline-block', width: 34, height: 34, borderRadius: 99, background: C.red, margin: '0 9px', opacity: t >= 42 ? 1 : 0, transform: `translateY(${drop(t) * 860}px)` }} /> : <span key={i} style={{ display: 'inline-block', opacity: q, filter: q < 1 ? `blur(${(1 - q) * 9}px)` : undefined }}>{w}</span>; })}
-    </div></>;
+    <div style={abs({ left: 0, right: 0, top: 490, textAlign: 'center', direction: 'ltr', fontSize: 172, fontWeight: 800, letterSpacing: '-0.035em', lineHeight: '220px' })}>
+      {['statsai', '•', 'co.il'].map((w, i) => { const q = out(p(t, 41.7 + i * 0.1, 41.95 + i * 0.1)); return i === 1 ? <i key={i} style={{ display: 'inline-block', width: 34, height: 34, borderRadius: 99, background: C.red, margin: '0 9px', opacity: t >= 42 ? 1 : 0, transform: `translateY(${drop(t) * 190}px)` }} /> : <span key={i} style={{ display: 'inline-block', opacity: q, filter: q < 1 ? `blur(${(1 - q) * 9}px)` : undefined }}>{w}</span>; })}
+    </div>
+    <Words t={t} at={43} text={['חפשו', 'את', 'הקבוצה', 'שלכם.']} style={{ left: 0, right: 0, top: 790, textAlign: 'center', fontSize: 124 }} /></>;
 };
 
 export const Film: React.FC = () => {
@@ -120,14 +122,20 @@ export const Film: React.FC = () => {
   return <AbsoluteFill style={{ background: C.paper, color: C.ink, fontFamily: 'Heebo, sans-serif', direction: 'rtl', overflow: 'hidden' }}>
     {f < 240 && <Img src={staticFile(`intro/frame_${String(f + 1).padStart(6, '0')}.png`)} style={abs({ inset: 0, width: W, height: H })} />}
     <div style={abs({ inset: 0, transform: `translate(${Math.sin(t * 83) * kick}px,${Math.cos(t * 71) * kick}px)` })}>
-      {dots && <div style={{ opacity: t > 41.2 ? 1 - p(t, 41.2, 41.55) : 1 }}><Dots t={t} /></div>}
+      {dots && <div style={{ opacity: t > 41.45 ? 1 - p(t, 41.45, 41.55) : 1 }}><Dots t={t} /></div>}
       {t >= 4 && t < 14.1 && <River t={t} />}
-      <Words t={t} at={15.5} end={18} gap={0.5} lines text={['הכול.', 'במקום אחד.']} colors={[C.ink, C.red]} style={{ right: 90, top: 384, fontSize: 156, lineHeight: 1.02 }} />
+      <Words t={t} at={4.7} end={7.8} gap={0.3} lines text={['כל נקודה', 'היא משחק.']} colors={[C.ink, C.red]} style={{ right: 90, top: 96, fontSize: 158, lineHeight: 1.02 }} />
+      <Words t={t} at={15.25} end={18} text={[`${fmt(N)} משחקים.`]} style={{ right: 90, top: 344, fontSize: 106 }} />
+      <Words t={t} at={15.75} end={18} text={['באתר אחד.']} style={{ right: 90, top: 460, fontSize: 158, color: C.red }} />
+      <Words t={t} at={16.25} end={18} text={['statsai.co.il']} style={{ right: 90, top: 660, fontSize: 116, direction: 'ltr' }} />
       {t >= 18.9 && t < 24 && <Chart t={t} />}
     </div>
     {t >= 25 && t < 33 && <Match t={t} />}
     {t >= 33 && t < 39.6 && <Board t={t} />}
     {t >= 41.1 && <End t={t} />}
+    {/* The address stays on screen from the first scene to the last card. */}
+    {t >= 4.4 && t < 33 && !(t > 15.9 && t < 18.2) && <div style={abs({ left: 60, top: 26, fontSize: 46, lineHeight: 1, fontWeight: 800, letterSpacing: '-0.02em', direction: 'ltr', color: t >= 24.98 ? '#fff' : C.ink, opacity: p(t, 4.4, 4.7) * (t < 25 ? 1 - p(t, 22.4, 22.6) : p(t, 25.05, 25.3)) })}>statsai.co.il</div>}
+    {t >= 33.4 && t < 39 && <div style={abs({ right: 90, bottom: 84, fontSize: 84, lineHeight: 1, fontWeight: 800, letterSpacing: '-0.035em', direction: 'ltr', color: C.red, opacity: p(t, 33.4, 33.6) * (1 - p(t, 38.65, 38.85)) })}>statsai.co.il</div>}
     <Audio src={staticFile('music/mix.wav')} />
   </AbsoluteFill>;
 };

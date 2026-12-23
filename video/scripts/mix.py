@@ -47,10 +47,10 @@ put(wh,31.125,-10)
 crowd*=.2/crowd.std()
 L=crowd.shape[1]-SR//2;f=SR//2;loop=np.zeros((2,N+L));c=crowd.copy();c[:,:f]*=np.sin(np.linspace(0,np.pi/2,f));c[:,-f:]*=np.cos(np.linspace(0,np.pi/2,f))
 for i in range(0,N,L):loop[:,i:i+c.shape[1]]+=c[:,:loop.shape[1]-i]
-loop=loop[:,:N];xs,ys=[0,2,4,6,17.9,18.1,20,22,25,25.4],[-34,-29,-31,-40,-40,-15,-24,-34,-34,-24]
+loop=loop[:,:N];xs,ys=[0,2,4,6,17.9,18.1,20,22,25,25.4],[-25,-20,-23,-38,-40,-15,-24,-34,-34,-24]
 for k,t in enumerate(gt):xs+=[t+.01,t+.09];ys+=[-23+k*.75,-20+k*.8]
 xs+=[31.3,32.6,33.4,36,41,42,45];ys+=[-6.5,-8,-20,-34,-34,-26,-44];roar=loop*10**(env(xs,ys)/20)
-for t,d,rr in((33.28,-15,1),(34.85,-18,.85),(37.85,-17,1.15)):sw(who,pk(who),t,d,rate=rr)
+for t,d,rr in((33.28,-15,1),(35.25,-17,.85),(37.22,-17,1.15)):sw(who,pk(who),t,d,rate=rr)
 sw(wc,pk(wc),40.6,-13);put(imp,41.2,-8)
 u,d=42.5,.3
 for v in(-3,-9,-15,-21):put(kick,u,v);u+=2*d;d*=.6

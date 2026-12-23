@@ -17,7 +17,7 @@ const dot = (a: number[], b: number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2
 const cross = (a: number[], b: number[]) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const unit = (a: number[]) => { const l = Math.hypot(...a); return a.map((v) => v / l); };
 
-export const LOGO = { w: 1560, x: (W - 1560) / 2, y: 250 };
+export const LOGO = { w: 1560, x: (W - 1560) / 2, y: 150 };
 for (let i = 0; i < N; i++) {
   const y = D.year[i], k = D.k[i];
   RX[i] = X0 + y * CW + (k % 4) * 4.5; RY[i] = BASE - Math.floor(k / 4) * 4.6; TA[i] = when(y + D.frac[i] / 1000);
