@@ -7,3 +7,7 @@ remotion/public/intro.mp4
 remotion/public/sfx/
 remotion/public/music/
 remotion/public/shots/
+# Regenerated: product cards (club crests, player photos) and the opener's 4K frames
+remotion/public/cards/
+remotion/public/intro/
+__pycache__/

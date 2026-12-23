@@ -1,39 +1,36 @@
-# StatsAI promo video (45s)
+# StatsAI film (45s, 4K60)
 
-Two tools, one film:
+One idea: **every dot on screen is a real played game from the database.**
 
-- **`intro/`** — HyperFrames (HTML + GSAP): the 4.8s logo reveal.
-- **`remotion/`** — Remotion (React): the full 45s film. It plays the intro clip, then 7 scenes: live numbers → games per decade → site tour (real screenshots) → features → AI chat (a real answer from the DB) → mobile → closing card. It also lays the music bed and the sound effects.
+| Seconds | What happens |
+|---|---|
+| 0–4 | One dot drops, bounces and becomes the period of "משחק אחד." (the 1945 cup game, the earliest in the DB) |
+| 4–14 | 17,522 games rain into their years while the camera pulls back |
+| 14–18 | The same dots form a football |
+| 18–25 | Kick. Hapoel Be'er Sheva's 2,856 games by goal difference; dive into the outlier |
+| 25–33 | 15:0 v Beitar Jaffa, 10.5.1958, goal by goal |
+| 33–39.5 | Real cards captured from the site, then the whole wall |
+| 39.5–45 | The dots form the logo; the red one becomes the first period of statsai.co.il |
 
-The cuts sit on the music's half-bars (125 BPM). Every number lives in `remotion/src/theme.ts` (taken from the production DB on 21.12.2026).
+- `intro/`: HyperFrames (HTML + GSAP), the 4s opener.
+- `remotion/`: Remotion (React + canvas), everything else and the final render. `src/film/dots.ts` is the dot engine, `board.ts` the card wall, `Film.tsx` the scenes.
+- Music grid: 120 BPM, a bar every 2 seconds. Cuts sit on bars.
+
+## Numbers
+
+`src/film/dots.json` is generated from a DB export (24.12.2026). It counts only games that were played: no fixtures, no cancelled games. Be'er Sheva means Hapoel only.
+
+    node scripts/build-dots.js <games.json> [YYYY-MM-DD]
 
 ## Media (not in git)
 
-Screenshots, music and sound effects are regenerated locally and are not committed:
-
-```bash
-# Real screenshots of statsai.co.il → remotion/public/shots/
-node video/scripts/capture-shots.js
-
-# Music: local MusicGen (original track, no licence), 125 BPM, then cut to 45s at bar boundaries
-python3 -m venv /tmp/mg && /tmp/mg/bin/pip install torch transformers soundfile numpy
-/tmp/mg/bin/python video/scripts/musicgen-seed.py "energetic modern sports broadcast theme, driving electronic beat, punchy kick and claps, pulsing synth bass, bright synth stabs, uplifting and confident, stadium energy, 124 bpm, no vocals" seedA.wav 7
-/tmp/mg/bin/python video/scripts/build-bgm.py seedA.wav video/remotion/public/music/bgm.wav
-
-# Sound effects: copy from the HyperFrames media-use skill library (Pixabay licence: commercial use OK, but the raw files may not be redistributed)
-cp ~/.claude/skills/media-use/audio/assets/sfx/{whoosh,whoosh-cinematic,impact-bass-1,impact-bass-2,sparkle,pop,typing,notification,click-soft}.mp3 video/remotion/public/sfx/
-```
+- `node scripts/capture-cards.js` captures the product cards into `remotion/public/cards/`.
+- Opener frames, from `intro/`: `npx hyperframes@0.10.58 render --resolution 4k --fps 60 --format png-sequence --output ../remotion/public/intro`
+- `remotion/public/music/bed.wav`: made locally with MusicGen (`scripts/musicgen-seed.py`).
+- `remotion/public/sfx/`: whooshes and impacts from Pixabay (raw files may not be redistributed); ball kick, bounce, whistle and stadium crowd are CC0, from Openverse.
 
 ## Build
 
-```bash
-cd video/intro
-npx --yes hyperframes@0.10.58 render -o ../remotion/public/intro.mp4 --quality high
-
-cd ../remotion && npm install
-npx remotion render src/index.ts StatsAIPromo out/raw.mp4 --codec h264 --crf 16 --audio-bitrate 256k
-# Loudness normalization (-14 LUFS, true peak -1.5 dB)
-ffmpeg -i out/raw.mp4 -c:v copy -af "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000" -c:a aac -b:a 256k -movflags +faststart out/statsai-promo-45s.mp4
-```
-
-Live preview: `npx remotion studio src/index.ts` (in `remotion/`).
+    python scripts/mix.py       # needs numpy, scipy, librosa, soundfile
+    scripts/master.sh           # -14 LUFS
+    scripts/render.sh           # out/statsai-film-4k.mp4 and the 1080p copies

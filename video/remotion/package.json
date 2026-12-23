@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "scripts": {
     "studio": "remotion studio",
-    "render": "remotion render StatsAIPromo out/statsai-promo.mp4 --codec h264 --crf 16",
+    "render": "../scripts/render.sh",
     "still": "remotion still StatsAIPromo"
   },
   "dependencies": {
