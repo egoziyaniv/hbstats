@@ -22,6 +22,8 @@ const CASES: Array<{ q: string; truth: string }> = [
     truth: `select count(*) filter (where played) games, sum(minutes) minutes from chat.player_appearances where player = 'אליניב ברדה' and category = 'men'` },
   { q: 'כמה שערים כבש שלום אביטן להפועל באר שבע?',
     truth: `select count(*) goals from chat.goals where player = 'שלום אביטן' and ${BS} and not own_goal and category = 'men'` },
+  { q: 'כמה שערים כבר כבש איגור זלאטנוביץ במדי הפועל באר שבע?', // has a friendly goal that must not be in the total
+    truth: `select count(*) goals from chat.goals where player like 'איגור זלאטנוביץ%' and ${BS} and not own_goal and ${MEN}` },
   { q: 'מה הניצחון הגדול ביותר של הפועל באר שבע אי פעם?',
     truth: `select goals_for, goals_against from chat.team_games where ${BS} and ${MEN} order by goals_for - goals_against desc, goals_for desc limit 1` },
   { q: 'באיזה מקום סיימה הפועל באר שבע בעונת 1975/76?',

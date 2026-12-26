@@ -24,7 +24,7 @@ const SEEDS = [
   count(*) filter (where played) as games, count(*) filter (where started) as starts, count(*) filter (where came_on) as off_bench,
   sum(minutes) as minutes, sum(goals) as goals
 from chat.player_appearances
-where player ilike '%' || $1 || '%' and category = 'men'
+where player ilike '%' || $1 || '%' and category = 'men' and competition_kind <> 'friendly'
 group by player_key order by games desc`,
     answerHe: SAME_NAME,
   },
@@ -36,7 +36,7 @@ group by player_key order by games desc`,
   count(*) filter (where played) as games, count(*) filter (where started) as starts, count(*) filter (where came_on) as off_bench,
   sum(minutes) as minutes, sum(goals) as goals
 from chat.player_appearances
-where player ilike '%' || $1 || '%' and season = $2 and category = 'men'
+where player ilike '%' || $1 || '%' and season = $2 and category = 'men' and competition_kind <> 'friendly'
 group by player_key, season order by games desc`,
     answerHe: SAME_NAME,
   },
@@ -45,11 +45,13 @@ group by player_key, season order by games desc`,
     intentHe: 'כמה שערים כבש שחקן בסך הכל / בכל העונות / בקריירה',
     params: [PLAYER],
     sql: `select player_key, min(player) as player, team, min(season) as first_season, max(season) as last_season,
-  count(*) as goals, count(*) filter (where penalty) as penalties
+  count(*) filter (where competition_kind <> 'friendly') as goals,
+  count(*) filter (where penalty and competition_kind <> 'friendly') as penalties,
+  count(*) filter (where competition_kind = 'friendly') as friendly_goals
 from chat.goals
 where player ilike '%' || $1 || '%' and not own_goal and category = 'men'
 group by player_key, team order by goals desc`,
-    answerHe: `${SAME_NAME} שערים לפני 2006 קיימים אצלנו בעיקר במשחקי באר שבע.`,
+    answerHe: `${SAME_NAME} goals = משחקים רשמיים בלבד, וזה המספר לתשובה; אם friendly_goals גדול מ-0 ציין אותם בנפרד. שערים לפני 2006 קיימים אצלנו בעיקר במשחקי באר שבע.`,
   },
   {
     titleHe: 'שערים של שחקן בעונה',
@@ -59,7 +61,7 @@ group by player_key, team order by goals desc`,
 from chat.goals
 where player ilike '%' || $1 || '%' and season = $2 and not own_goal and category = 'men'
 group by player_key, team, season, competition order by goals desc`,
-    answerHe: `${SAME_NAME} פרט לפי מסגרת (ליגה/גביע) אם יש יותר מאחת.`,
+    answerHe: `${SAME_NAME} פרט לפי מסגרת (ליגה/גביע) אם יש יותר מאחת. משחקי ידידות/הכנה לא נכללים בסכום — ציין אותם בנפרד.`,
   },
   {
     titleHe: 'מאזן קבוצה מול קבוצה',

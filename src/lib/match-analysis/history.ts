@@ -10,7 +10,7 @@ const LEAGUE_IDS = new Set([
   'comp_liga_haal', 'comp_liga_leumit',
   'comp_hist_liga_alef', 'comp_hist_liga_bet', 'comp_hist_liga_gimel', 'comp_hist_liga_artzit', 'comp_hist_regional',
 ]);
-const NOT_OFFICIAL = ['comp_friendlies'];
+const CLUB_FRIENDLIES_API_ID = 667; // API-Football's pre-season "משחקי הכנה"
 const GOAL_TYPES = ['GOAL', 'PENALTY_GOAL', 'OWN_GOAL'] as const;
 const CARD_TYPES = ['YELLOW_CARD', 'RED_CARD', 'YELLOW_RED_CARD'] as const;
 const isGoal = (t: string) => (GOAL_TYPES as readonly string[]).includes(t);
@@ -39,13 +39,23 @@ function sideOf(
   return null;
 }
 
+/** Friendlies sit under two competitions: the archive's and API-Football's. Neither counts as official. */
+async function friendlyCompetitionIds(): Promise<string[]> {
+  const rows = await prisma.competition.findMany({
+    where: { OR: [{ id: 'comp_friendlies' }, { apiFootballId: CLUB_FRIENDLIES_API_ID }] },
+    select: { id: true },
+  });
+  return rows.map((r) => r.id);
+}
+
 async function loadClubGames(teamIds: string[], keyOf: (teamId: string) => string): Promise<ClubGame[]> {
   const ids = new Set(teamIds);
+  const friendlies = await friendlyCompetitionIds();
   const rows = await prisma.game.findMany({
     where: {
       status: { in: ['COMPLETED', 'SCHEDULED'] },
       OR: [{ homeTeamId: { in: teamIds } }, { awayTeamId: { in: teamIds } }],
-      NOT: { competitionId: { in: NOT_OFFICIAL } },
+      NOT: { competitionId: { in: friendlies } },
     },
     orderBy: { dateTime: 'asc' },
     select: {

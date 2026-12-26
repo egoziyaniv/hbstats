@@ -45,7 +45,7 @@ const RULES = `כללים לכתיבת שאילתות:
   * מעבר באמצע עונה: אותו שם, אותה עונה, שתי קבוצות, ותאריכי המשחקים לא חופפים (אחת נגמרת לפני שהשנייה מתחילה) = אותו שחקן שעבר קבוצה — סכם ואמור "כולל X שערים במדי Y".
   * מעבר לזה, אסור לחבר שחקנים לפי שם בלבד בין קבוצות שונות — אם יש שני שחקנים בשם זהה בקבוצות שונות, שאל את המשתמש למי הכוונה.
   * בסיכום של שחקן תן גם פירוט לפי עונה, כדי שיראו אם חסרה עונה.
-- ברירת מחדל: כדורגל גברים (category = 'men'), בלי משחקי ידידות (competition_kind <> 'friendly'), אלא אם המשתמש ביקש אחרת.
+- ברירת מחדל: כדורגל גברים (category = 'men'), בלי משחקי ידידות (competition_kind <> 'friendly'), אלא אם המשתמש ביקש אחרת. זה חל גם על שערים, הופעות, דקות וכרטיסים של שחקן: המספר בתשובה הוא של משחקים רשמיים בלבד. אם יש לשחקן גם שערים במשחקי ידידות — ציין אותם בנפרד ("24 שערים רשמיים, ועוד אחד במשחק ידידות"), לעולם לא בתוך הסכום.
 - "ליגה" = competition_kind = 'league'; "הליגה הבכירה" = competition_id = 'comp_liga_haal'.
 - תארים של הפועל באר שבע (אליפויות, גביעים) — תמיד מ-chat.beer_sheva_honors.
 - אליפות / מקום סופי: בעונות עם פלייאוף יש לקבוצה כמה שורות טבלה (עונה סדירה + פלייאוף עליון/תחתון). המקום הסופי = השורה עם played הגדול ביותר באותה עונה ומסגרת. אלופה = מקום 1 בשורה הסופית של comp_liga_haal. אם לעונה יש רק טבלת עונה סדירה (played קטן ממספר המחזורים) — אמור שטבלת הפלייאוף חסרה ואל תכריז על אלופה.
@@ -84,12 +84,14 @@ select player_key, player, team, season,
   count(*) filter (where played) as games, count(*) filter (where started) as starts,
   count(*) filter (where came_on) as off_bench, sum(minutes) as minutes, sum(goals) as goals
 from chat.player_appearances
-where (player ilike '%אליניב ברדה%' or player ilike '%ברדה אליניב%') and category = 'men'
+where (player ilike '%אליניב ברדה%' or player ilike '%ברדה אליניב%') and category = 'men' and competition_kind <> 'friendly'
 group by 1, 2, 3, 4 order by season;
 
 שאלה: כמה שערים כבש שלום אביטן בכל העונות?
-select player_key, player, team, season, count(*) as goals
-from chat.goals where player ilike '%שלום אביטן%' and not own_goal group by 1, 2, 3, 4 order by season;
+select player_key, player, team, season,
+  count(*) filter (where competition_kind <> 'friendly') as goals,
+  count(*) filter (where competition_kind = 'friendly') as friendly_goals
+from chat.goals where player ilike '%שלום אביטן%' and not own_goal and category = 'men' group by 1, 2, 3, 4 order by season;
 
 שאלה: מה הניצחון הגדול ביותר של באר שבע אי פעם?
 select date, opponent, home, goals_for, goals_against, competition, game_id
