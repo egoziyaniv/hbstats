@@ -179,18 +179,18 @@ describe('milestones', () => {
   it('marks a 50th goal and a first goal', () => {
     const history = Array.from({ length: 49 }, () => gg('f10@p1'));
     const keys = milestones(input(gg('f10@p1 f20@p2'), history)).map((f) => f.textHe);
-    expect(keys).toContain('השער ה-50 של שחקן p1 במדי הפועל באר שבע');
-    expect(keys).toContain('שער ראשון של שחקן p2 במדי הפועל באר שבע');
+    expect(keys).toContain('השער ה-50 של שחקן p1 במדי הפועל באר שבע במשחקים רשמיים');
+    expect(keys).toContain('שער ראשון של שחקן p2 במדי הפועל באר שבע במשחקים רשמיים');
   });
   it('marks a climb past another scorer', () => {
     const history = [gg('f10@a f20@a f30@a'), gg('f10@b f20@b')];
     const f = milestones(input(gg('f10@b f20@b'), history)).find((x) => x.key === 'milestone-overtake')!;
-    expect(f.textHe).toBe('שחקן b (4) עקף את שחקן a (3) ועלה למקום 1 ברשימת הכובשים של הפועל באר שבע');
+    expect(f.textHe).toBe('שחקן b (4) עקף את שחקן a (3) ועלה למקום 1 ברשימת הכובשים של הפועל באר שבע במשחקים רשמיים');
   });
   it('says who is one goal away before the game', () => {
     const history = Array.from({ length: 24 }, () => gg('f10@p1'));
     const [f] = milestones(input(g({ gf: null, ga: null }), history, { kind: 'PRE' }));
-    expect(f.textHe).toBe('שחקן p1 במרחק שער אחד מהשער ה-25 שלו במדי הפועל באר שבע');
+    expect(f.textHe).toBe('שחקן p1 במרחק שער אחד מהשער ה-25 שלו במדי הפועל באר שבע במשחקים רשמיים');
   });
 });
 

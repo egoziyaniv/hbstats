@@ -2,6 +2,8 @@ import type { ClubGame, Detector, Fact } from '../types';
 
 const COVERAGE = 'לפי השערים הרשומים אצלנו';
 const STEP = 25;
+// The history holds official games only, so every count here leaves friendlies out — say it in the fact.
+const OFFICIAL = 'במשחקים רשמיים';
 
 function tally(games: ClubGame[]) {
   const totals = new Map<string, { n: number; name: string }>();
@@ -33,7 +35,7 @@ export const milestones: Detector = ({ kind, target, history, clubHe }) => {
       if ((t.n + 1) % STEP === 0) {
         facts.push({
           key: 'milestone-near', kind, scope: 'club', coverageHe: COVERAGE, rarity: 0.6,
-          textHe: `${t.name} במרחק שער אחד מהשער ה-${t.n + 1} שלו במדי ${clubHe}`,
+          textHe: `${t.name} במרחק שער אחד מהשער ה-${t.n + 1} שלו במדי ${clubHe} ${OFFICIAL}`,
           numbers: { goals: t.n, next: t.n + 1 }, evidenceGameIds: [],
         });
       }
@@ -51,19 +53,19 @@ export const milestones: Detector = ({ kind, target, history, clubHe }) => {
     if (crossed > was && crossed >= STEP) {
       facts.push({
         key: 'milestone-goals', kind, scope: 'club', coverageHe: COVERAGE, rarity: crossed >= 100 ? 0.9 : 0.8,
-        textHe: `השער ה-${crossed} של ${name} במדי ${clubHe}`, numbers: { goals: crossed }, evidenceGameIds: [target.id],
+        textHe: `השער ה-${crossed} של ${name} במדי ${clubHe} ${OFFICIAL}`, numbers: { goals: crossed }, evidenceGameIds: [target.id],
       });
     } else if (was === 0) {
       facts.push({
         key: 'milestone-first', kind, scope: 'club', coverageHe: COVERAGE, rarity: 0.4,
-        textHe: `שער ראשון של ${name} במדי ${clubHe}`, numbers: {}, evidenceGameIds: [target.id],
+        textHe: `שער ראשון של ${name} במדי ${clubHe} ${OFFICIAL}`, numbers: {}, evidenceGameIds: [target.id],
       });
     }
     if (g.n >= 3) {
       const hadHatTrick = history.some((h) => (tally([h]).get(key)?.n ?? 0) >= 3);
       if (!hadHatTrick) facts.push({
         key: 'milestone-hat-trick', kind, scope: 'club', coverageHe: COVERAGE, rarity: 0.7,
-        textHe: `שלושער ראשון של ${name} במדי ${clubHe}`, numbers: { goals: g.n }, evidenceGameIds: [target.id],
+        textHe: `שלושער ראשון של ${name} במדי ${clubHe} ${OFFICIAL}`, numbers: { goals: g.n }, evidenceGameIds: [target.id],
       });
     }
     const rankNow = rankOf(after, key);
@@ -73,7 +75,7 @@ export const milestones: Detector = ({ kind, target, history, clubHe }) => {
         .sort((a, b) => b[1].n - a[1].n)[0];
       if (passed) facts.push({
         key: 'milestone-overtake', kind, scope: 'club', coverageHe: COVERAGE, rarity: 0.75,
-        textHe: `${name} (${now}) עקף את ${passed[1].name} (${passed[1].n}) ועלה למקום ${rankNow} ברשימת הכובשים של ${clubHe}`,
+        textHe: `${name} (${now}) עקף את ${passed[1].name} (${passed[1].n}) ועלה למקום ${rankNow} ברשימת הכובשים של ${clubHe} ${OFFICIAL}`,
         numbers: { goals: now, passedGoals: passed[1].n, rank: rankNow }, evidenceGameIds: [target.id],
       });
     }

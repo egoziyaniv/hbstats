@@ -32,7 +32,7 @@ export default function MatchAnalysisClient({ gameId, initial, initialKind = 'PO
       const data = await res.json().catch(() => ({}));
       if (!res.ok) { setMessage(data.error || 'הפעולה נכשלה'); return; }
       load(data.analyses, tab);
-      setMessage(done);
+      setMessage(data.message || done);
     } finally {
       setBusy('');
     }
@@ -74,7 +74,7 @@ export default function MatchAnalysisClient({ gameId, initial, initialKind = 'PO
 
       <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm space-y-4">
         <div className="text-sm text-stone-500">{current.headline}</div>
-        {current.scoreChanged ? <p className="rounded-xl bg-amber-50 p-3 text-sm font-bold text-amber-900">התוצאה השתנתה מאז שהעובדות חושבו — כדאי לחשב מחדש.</p> : null}
+        {current.scoreChanged ? <p className="rounded-xl bg-amber-50 p-3 text-sm font-bold text-amber-900">התוצאה השתנתה מאז שהעובדות חושבו — {current.status === 'PUBLISHED' ? 'כדי לחשב מחדש, בטל קודם את הפרסום.' : 'כדאי לחשב מחדש.'}</p> : null}
         {current.unknownNumbers.length ? (
           <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">מספרים בטקסט שלא מופיעים בעובדות: <b>{current.unknownNumbers.join(', ')}</b></p>
         ) : null}
@@ -93,7 +93,7 @@ export default function MatchAnalysisClient({ gameId, initial, initialKind = 'PO
             ? <button type="button" disabled={!!busy} onClick={() => save('DRAFT')} className="rounded-full border border-red-800 px-4 py-2 text-sm font-bold text-red-800 disabled:opacity-50">בטל פרסום</button>
             : <button type="button" disabled={!!busy || !bodyHe.trim()} onClick={() => save('PUBLISHED')} className="rounded-full bg-red-800 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">אשר ופרסם</button>}
           <button type="button" disabled={!!busy} onClick={rewrite} className="rounded-full border border-stone-300 px-4 py-2 text-sm font-bold disabled:opacity-50">כתוב מחדש מהעובדות שסימנתי</button>
-          <button type="button" disabled={!!busy} onClick={rebuild} className="rounded-full border border-stone-300 px-4 py-2 text-sm font-bold disabled:opacity-50">חשב הכל מחדש</button>
+          <button type="button" disabled={!!busy} onClick={rebuild} className="rounded-full border border-stone-300 px-4 py-2 text-sm font-bold disabled:opacity-50">חשב טיוטות מחדש</button>
         </div>
         {busy ? <p className="text-sm text-stone-500">עובד…</p> : message ? <p className="text-sm font-bold text-red-800">{message}</p> : null}
       </div>

@@ -1,5 +1,6 @@
 // After a Beer Sheva game: draft the POST analysis of it and the PRE analysis of the next game,
-// store both as DRAFT and tell the admins. Idempotent — an existing draft is only rebuilt on `force`.
+// store both as DRAFT and tell the admins. Idempotent — an existing draft is only rebuilt on `force`,
+// and a published piece is never touched: unpublish it first.
 import type { Prisma } from '@prisma/client';
 import prisma from '@/lib/prisma';
 import { sendIfAny } from '@/lib/push-notify';
@@ -17,7 +18,7 @@ export interface DraftPiece {
   facts: Fact[]; // ranked facts first, the rest marked removed
   titleHe: string | null;
   bodyHe: string | null;
-  status?: 'created' | 'rebuilt' | 'kept';
+  status?: 'created' | 'rebuilt' | 'kept' | 'published'; // published: left live as it is
 }
 
 function headlineOf(ctx: AnalysisContext, g: ClubGame): string {
@@ -65,9 +66,10 @@ export async function buildAnalyses(
 
   const pieces: DraftPiece[] = [];
   for (const [kind, game] of plan) {
-    const existing = dry ? null : await prisma.matchAnalysis.findUnique({ where: { gameId_kind: { gameId: game.id, kind } }, select: { id: true } });
-    if (existing && !force) {
-      pieces.push({ kind, gameId: game.id, headline: headlineOf(ctx, game), facts: [], titleHe: null, bodyHe: null, status: 'kept' });
+    const existing = dry ? null : await prisma.matchAnalysis.findUnique({ where: { gameId_kind: { gameId: game.id, kind } }, select: { status: true } });
+    const live = existing?.status === 'PUBLISHED';
+    if (existing && (live || !force)) {
+      pieces.push({ kind, gameId: game.id, headline: headlineOf(ctx, game), facts: [], titleHe: null, bodyHe: null, status: live ? 'published' : 'kept' });
       continue;
     }
     const piece = await draft(ctx, kind, game);
@@ -92,6 +94,14 @@ export async function buildAnalyses(
     await notifyAdmins(created.map((p) => (p.kind === 'POST' ? `אחרי: ${p.headline}` : `לקראת: ${p.headline}`)).join(' · '), target.id).catch(() => undefined);
   }
   return pieces;
+}
+
+/** What a forced rebuild did, for the editor: published pieces stay as they are. */
+export function rebuildMessage(pieces: DraftPiece[]): string {
+  const live = pieces.filter((p) => p.status === 'published').map((p) => (p.kind === 'POST' ? 'הניתוח שאחרי המשחק' : 'הניתוח שלקראת המשחק הבא'));
+  if (!live.length) return 'העובדות והטקסט חושבו מחדש';
+  if (live.length === pieces.length) return 'דבר לא חושב מחדש, כי הניתוח כבר מפורסם. כדי לחשב אותו מחדש, בטל קודם את הפרסום.';
+  return `הטיוטה חושבה מחדש. ${live.join(' ו')} כבר מפורסם ולכן לא השתנה.`;
 }
 
 /** New wording from the facts the editor kept; numbers stay as computed. */

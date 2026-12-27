@@ -47,7 +47,7 @@ export function useSaveAnalysis(gameId: string) {
 
 export function useGenerateAnalysis(gameId: string) {
   const set = useSetAnalyses(gameId);
-  return useMutation<{ analyses: AdminAnalysisItem[] }, Error, { mode: 'rebuild' } | { mode: 'rewrite'; id: string }>({
+  return useMutation<{ analyses: AdminAnalysisItem[]; message?: string }, Error, { mode: 'rebuild' } | { mode: 'rewrite'; id: string }>({
     mutationFn: (body) => apiClient.post(`/admin/analyses/${gameId}`, body),
     onSuccess: set,
   });

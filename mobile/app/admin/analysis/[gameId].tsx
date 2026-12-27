@@ -73,7 +73,7 @@ function Piece({ a, gameId }: { a: AdminAnalysisItem; gameId: string }) {
           </View>
         </View>
 
-        {a.scoreChanged ? <Text style={{ color: '#B45309', fontSize: 12, textAlign: 'right', marginBottom: 6 }}>התוצאה השתנתה מאז החישוב — כדאי לחשב מחדש.</Text> : null}
+        {a.scoreChanged ? <Text style={{ color: '#B45309', fontSize: 12, textAlign: 'right', marginBottom: 6 }}>התוצאה השתנתה מאז החישוב — {published ? 'כדי לחשב מחדש, בטלו קודם את הפרסום.' : 'כדאי לחשב מחדש.'}</Text> : null}
         {a.unknownNumbers.length ? (
           <Text style={{ color: '#B45309', fontSize: 12, textAlign: 'right', marginBottom: 6 }}>
             מספרים בטקסט שאינם מופיעים בעובדות: {a.unknownNumbers.join(', ')}
@@ -144,9 +144,9 @@ export default function AdminAnalysisScreen() {
   const generate = useGenerateAnalysis(String(gameId));
 
   const rebuild = () =>
-    Alert.alert('חישוב מחדש', 'העובדות והטקסט יחושבו מחדש והניתוחים יחזרו לטיוטה. להמשיך?', [
+    Alert.alert('חישוב מחדש', 'העובדות והטקסט של הטיוטות יחושבו מחדש. ניתוח שכבר פורסם לא ישתנה. להמשיך?', [
       { text: 'ביטול', style: 'cancel' },
-      { text: 'חשב מחדש', onPress: () => generate.mutate({ mode: 'rebuild' }, { onError: (e) => Alert.alert('שגיאה', errorText(e)) }) },
+      { text: 'חשב מחדש', onPress: () => generate.mutate({ mode: 'rebuild' }, { onSuccess: (r) => r.message && Alert.alert('חישוב מחדש', r.message), onError: (e) => Alert.alert('שגיאה', errorText(e)) }) },
     ]);
 
   if (user?.role !== 'ADMIN') {

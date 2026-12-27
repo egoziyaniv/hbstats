@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { AnalysisEditError, getAdminAnalyses, saveAnalysisEdit, type AnalysisEdit } from '@/lib/match-analysis/admin';
-import { buildAnalyses, rewriteAnalysis } from '@/lib/match-analysis/job';
+import { buildAnalyses, rebuildMessage, rewriteAnalysis } from '@/lib/match-analysis/job';
 import prisma from '@/lib/prisma';
 import { requireAdmin } from '../../guard';
 
@@ -31,23 +31,24 @@ export async function PUT(request: NextRequest, { params }: Params) {
   }
 }
 
-/** mode 'rebuild': recompute facts + text; mode 'rewrite' + id: new wording from the kept facts. */
+/** mode 'rebuild': recompute facts + text of the drafts (published pieces are left alone); mode 'rewrite' + id: new wording from the kept facts. */
 export async function POST(request: NextRequest, { params }: Params) {
   const denied = await requireAdmin(request);
   if (denied) return denied;
   const { gameId } = await params;
   const body = (await request.json().catch(() => ({}))) as { mode?: 'rebuild' | 'rewrite'; id?: string };
+  let message: string | undefined;
   try {
     if (body.mode === 'rewrite') {
       const row = body.id ? await prisma.matchAnalysis.findFirst({ where: { id: body.id, OR: [{ sourceGameId: gameId }, { gameId }] }, select: { id: true } }) : null;
       if (!row) return NextResponse.json({ error: 'הניתוח לא נמצא' }, { status: 404 });
       if (!(await rewriteAnalysis(row.id))) return NextResponse.json({ error: 'לא ניתן לכתוב מחדש כרגע (אין מפתח AI פעיל או אין עובדות).' }, { status: 502 });
     } else {
-      await buildAnalyses(gameId, { force: true });
+      message = rebuildMessage(await buildAnalyses(gameId, { force: true }));
     }
   } catch (e) {
     console.error('[mobile admin] analysis generate failed:', e);
     return NextResponse.json({ error: 'החישוב נכשל' }, { status: 400 });
   }
-  return NextResponse.json({ analyses: await getAdminAnalyses(gameId) });
+  return NextResponse.json({ analyses: await getAdminAnalyses(gameId), message });
 }
