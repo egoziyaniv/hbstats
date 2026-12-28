@@ -176,7 +176,7 @@ async function findGamesOnDate(dateStr, league) {
       ipl: 'comp_liga_haal',
       leumit: 'comp_liga_leumit',
       stateCup: 'comp_state_cup',
-      totoCupAl: 'comp_toto_cup',
+      totoCupAl: 'comp_toto_cup_al',
       superCup: 'comp_super_cup',
     };
     if (compMap[league]) where.competitionId = compMap[league];

@@ -20,18 +20,23 @@
  * whose result we never stored — the three Liga Leumit games of 2026-09-07 sat SCHEDULED
  * with no score because our rows had them a day early and nothing looked there again.
  *
- * Coverage is two passes. The league pass reads the full fixture list for Ligat HaAl and
- * Liga Leumit. The by-id pass then sweeps every OTHER game we hold with an apiFootballId in
- * the window — European ties, cups, friendlies — which the league pass cannot see: the
+ * Coverage is two passes. The first reads the full fixture list of Ligat HaAl, Liga Leumit
+ * and the three domestic cups (State Cup, Toto Cup, Super Cup). The by-id pass then sweeps every OTHER game we hold with an apiFootballId in
+ * the window — European ties, friendlies — which the first pass cannot see: the
  * Europa League tie against Dinamo Zagreb lives under a different competition entirely, so
  * nothing was re-reading its kickoff and a UEFA reschedule would have gone unnoticed the
  * same way round 3 did.
  *
- * The league pass also creates league fixtures we have no row for at all. A round the
+ * The first pass also creates fixtures we have no row for at all. A round the
  * original import never covered (round 6 of 2026/27) was otherwise invisible: the games
  * page had nothing to list, and matchday-live.js — which works from our rows — never
  * pulled its lineups. A row already held without an apiFootballId (IFA import) is linked
  * rather than duplicated; see scripts/lib/missing-fixture.js.
+ *
+ * Cups are in that pass because nothing else adds them: each cup round is drawn during the
+ * season, so the 2026/27 State Cup (including Sakhnin - Beer Sheva, 2026-12-26) and the Toto
+ * Cup placement games never appeared on the site. A cup club with no Team row this season
+ * (lower divisions) gets one, named as in its last season with us; see scripts/lib/cup-teams.js.
  *
  * A handful of API calls per run, so it is cheap enough to run every few hours.
  *
@@ -45,7 +50,8 @@ const fs = require('fs');
 const path = require('path');
 const { PrismaClient } = require('@prisma/client');
 const { schedulingStatusUpdate } = require('./lib/fixture-schedule-status');
-const { planMissingFixture } = require('./lib/missing-fixture');
+const { planMissingFixture, overtimeScores } = require('./lib/missing-fixture');
+const { planCupTeam } = require('./lib/cup-teams');
 
 function loadEnv(file) {
   if (!fs.existsSync(file)) return;
@@ -65,10 +71,14 @@ loadEnv(path.resolve(__dirname, '..', '.env'));
 const prisma = new PrismaClient();
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const DRY = process.argv.includes('--dry-run');
-// Ligat HaAl + Liga Leumit, the two leagues cron-matchday.sh already refreshes.
+// Ligat HaAl + Liga Leumit, then State Cup, Toto Cup and Super Cup.
 const SINGLE_LEAGUE = Boolean(arg('league', null));
-const LEAGUES = SINGLE_LEAGUE ? [Number(arg('league'))] : [383, 382];
-const COMPETITION_BY_LEAGUE = { 383: 'comp_liga_haal', 382: 'comp_liga_leumit' };
+const LEAGUES = SINGLE_LEAGUE ? [Number(arg('league'))] : [383, 382, 384, 385, 659];
+const COMPETITION_BY_LEAGUE = {
+  383: 'comp_liga_haal', 382: 'comp_liga_leumit',
+  384: 'comp_state_cup', 385: 'comp_toto_cup_al', 659: 'comp_super_cup',
+};
+const CUPS = new Set([384, 385, 659]);
 
 // Season start year: from July onwards the new season has begun.
 function currentSeason() {
@@ -121,7 +131,7 @@ async function fetchFixturesByIds(ids) {
 
     const game = await prisma.game.findUnique({
       where: { apiFootballId: apiId },
-      select: { id: true, dateTime: true, status: true, statusShort: true, statusLong: true, homeScore: true, awayScore: true },
+      select: { id: true, dateTime: true, status: true, statusShort: true, statusLong: true, homeScore: true, awayScore: true, homeScoreRegular: true, homePenalty: true },
     });
     if (!game) { missing++; return false; }
     checked++;
@@ -163,15 +173,40 @@ async function fetchFixturesByIds(ids) {
       scored++;
     }
 
+    // 90-minute score / shootout tally: fill gaps only, and only while we agree on the final score.
+    if (finished && (data.homeScore ?? game.homeScore) === hg && (data.awayScore ?? game.awayScore) === ag) {
+      const { homeScoreRegular, awayScoreRegular, homePenalty, awayPenalty } = overtimeScores(f);
+      if (homeScoreRegular != null && game.homeScoreRegular === null) Object.assign(data, { homeScoreRegular, awayScoreRegular });
+      if (homePenalty != null && game.homePenalty === null) Object.assign(data, { homePenalty, awayPenalty });
+    }
+
     if (!DRY && Object.keys(data).length) {
       await prisma.game.update({ where: { id: game.id }, data });
     }
     return true;
   }
 
-  // Create (or link) a league fixture we hold no row for. Never touches a row that
+  // A Team row for a cup club that has none this season.
+  async function ensureCupTeam(apiTeam, seasonId, teamByApiId) {
+    if (!apiTeam?.id || teamByApiId.has(apiTeam.id)) return;
+    const previous = await prisma.team.findFirst({
+      where: { apiFootballId: apiTeam.id }, orderBy: { season: { year: 'desc' } },
+    });
+    const data = planCupTeam(apiTeam, previous);
+    // Same name already in this season under another source: attach the id, or leave it if it is another club.
+    const sameName = await prisma.team.findFirst({ where: { seasonId, nameEn: data.nameEn }, select: { id: true, apiFootballId: true } });
+    if (sameName && sameName.apiFootballId != null) { console.log(`  TEAM ${apiTeam.id} ${data.nameEn}: name taken by another club — not added`); return; }
+    console.log(`  ${DRY ? 'WOULD ADD' : 'ADD'} TEAM ${apiTeam.id} ${data.nameEn} / ${data.nameHe}`);
+    if (DRY) { teamByApiId.set(apiTeam.id, `new-${apiTeam.id}`); return; }
+    const row = sameName
+      ? await prisma.team.update({ where: { id: sameName.id }, data: { apiFootballId: apiTeam.id }, select: { id: true } })
+      : await prisma.team.create({ data: { ...data, seasonId }, select: { id: true } });
+    teamByApiId.set(apiTeam.id, row.id);
+  }
+
+  // Create (or link) a league or cup fixture we hold no row for. Never touches a row that
   // already has an apiFootballId.
-  async function addMissingLeagueFixtures(leagueId, fixtures) {
+  async function addMissingFixtures(leagueId, fixtures) {
     const competitionId = COMPETITION_BY_LEAGUE[leagueId];
     if (!competitionId || !fixtures.length) return;
     const season = await prisma.season.findUnique({ where: { year: SEASON }, select: { id: true } });
@@ -190,7 +225,15 @@ async function fetchFixturesByIds(ids) {
     const roundHeByEn = new Map();
     for (const g of existing) if (g.roundNameEn && g.roundNameHe) roundHeByEn.set(g.roundNameEn, g.roundNameHe);
 
+    if (CUPS.has(leagueId) && !DRY) {
+      await prisma.competitionSeason.upsert({
+        where: { competitionId_seasonId: { competitionId, seasonId: season.id } },
+        update: {}, create: { competitionId, seasonId: season.id },
+      });
+    }
+
     for (const f of fixtures) {
+      if (CUPS.has(leagueId)) for (const t of [f.teams?.home, f.teams?.away]) await ensureCupTeam(t, season.id, teamByApiId);
       const homeTeamId = teamByApiId.get(f.teams?.home?.id) || null;
       const awayTeamId = teamByApiId.get(f.teams?.away?.id) || null;
       const plan = planMissingFixture({
@@ -222,7 +265,7 @@ async function fetchFixturesByIds(ids) {
     }
   }
 
-  // ── Pass 1: the two Israeli leagues, by full fixture list ──
+  // ── Pass 1: the two Israeli leagues and the domestic cups, by full fixture list ──
   for (const leagueId of LEAGUES) {
     let fixtures;
     try {
@@ -234,11 +277,11 @@ async function fetchFixturesByIds(ids) {
     console.log(`\nleague ${leagueId}: ${fixtures.length} fixtures from API-Football`);
     const unmatched = [];
     for (const f of fixtures) if ((await applyFixture(f)) === false) unmatched.push(f);
-    await addMissingLeagueFixtures(leagueId, unmatched);
+    await addMissingFixtures(leagueId, unmatched);
   }
 
-  // ── Pass 2: everything else we hold in the window — European ties, cups, friendlies.
-  // Those live outside the two league lists, so pass 1 never sees them.
+  // ── Pass 2: everything else we hold in the window — European ties, friendlies.
+  // Those live outside the lists above, so pass 1 never sees them.
   if (!SINGLE_LEAGUE) {
     const from = new Date(Date.now() - 7 * 864e5);
     const to = new Date(Date.now() + 180 * 864e5);
@@ -263,7 +306,7 @@ async function fetchFixturesByIds(ids) {
   console.log(
     `\n${DRY ? 'DRY RUN' : 'DONE'} — matched ${checked} fixtures, rescheduled ${moved},` +
     ` results filled ${scored}, ${missing} API fixtures not in our DB` +
-    ` (league games created ${created}, linked ${linked})`,
+    ` (games created ${created}, linked ${linked})`,
   );
   await prisma.$disconnect();
 })().catch((e) => { console.error(e); process.exit(1); });

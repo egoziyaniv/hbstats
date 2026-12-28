@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Decide what to do with a league fixture API-Football lists but we have no row for
+ * Decide what to do with a league or cup fixture API-Football lists but we have no row for
  * (no game with that apiFootballId). Pure, so the dedupe rules are unit-testable.
  *
  * A game we already hold under another source (IFA import, no apiFootballId yet) must be
@@ -31,6 +31,26 @@ function hebrewRoundName(roundNameEn) {
   if (!roundNameEn) return null;
   const m = roundNameEn.match(/^Regular Season\s*-\s*(\d+)$/i);
   return m ? `מחזור ${m[1]}` : roundNameEn;
+}
+
+/**
+ * 90-minute score and shootout tally of a game that went past 90 minutes, else {}. The score
+ * display needs both: an AET game without the 90-minute score reads as 0-0 after 90.
+ */
+function overtimeScores(fixture) {
+  const short = fixture?.fixture?.status?.short;
+  if (short !== 'AET' && short !== 'PEN') return {};
+  const { fulltime, penalty } = fixture.score || {};
+  const out = {};
+  if (typeof fulltime?.home === 'number' && typeof fulltime?.away === 'number') {
+    out.homeScoreRegular = fulltime.home;
+    out.awayScoreRegular = fulltime.away;
+  }
+  if (short === 'PEN' && typeof penalty?.home === 'number' && typeof penalty?.away === 'number') {
+    out.homePenalty = penalty.home;
+    out.awayPenalty = penalty.away;
+  }
+  return out;
 }
 
 function planMissingFixture({ fixture, homeTeamId, awayTeamId, candidates = [], roundNameHe }) {
@@ -69,6 +89,7 @@ function planMissingFixture({ fixture, homeTeamId, awayTeamId, candidates = [], 
       awayTeamId,
       homeScore: finished ? fixture.goals?.home ?? null : null,
       awayScore: finished ? fixture.goals?.away ?? null : null,
+      ...overtimeScores(fixture),
       roundNameEn,
       roundNameHe: roundNameHe || hebrewRoundName(roundNameEn),
       venueNameEn: fixture.fixture.venue?.name || null,
@@ -77,4 +98,4 @@ function planMissingFixture({ fixture, homeTeamId, awayTeamId, candidates = [], 
   };
 }
 
-module.exports = { planMissingFixture, hebrewRoundName, LINK_WINDOW_MS };
+module.exports = { planMissingFixture, overtimeScores, hebrewRoundName, LINK_WINDOW_MS };

@@ -32,7 +32,7 @@ it.each([
   const done = new Promise<void>((resolve, reject) => { complete = resolve; fail = reject; });
   const client = { game: { findUnique: jest.fn().mockResolvedValue({ ...game, id: 'game', status: storedStatus, dateTime: kickoff, homeScore: null, awayScore: null }), update }, $disconnect: () => { complete(); } };
   runInNewContext(readFileSync(scriptPath, 'utf8'), {
-    require: (name: string) => name === '@prisma/client' ? { PrismaClient: function () { return client; } } : name === 'fs' ? { existsSync: () => false } : name === './lib/fixture-schedule-status' ? { schedulingStatusUpdate } : name === './lib/missing-fixture' ? require('../../../scripts/lib/missing-fixture') : require(name),
+    require: (name: string) => name === '@prisma/client' ? { PrismaClient: function () { return client; } } : name === 'fs' ? { existsSync: () => false } : name === './lib/fixture-schedule-status' ? { schedulingStatusUpdate } : name.startsWith('./lib/') ? require(`../../../scripts/${name.slice(2)}`) : require(name),
     __dirname: resolve(process.cwd(), 'scripts'),
     process: { env: { API_FOOTBALL_KEY: 'test' }, argv: ['node', scriptPath, '--league', '383', '--season', '2026'], exit: () => fail(new Error('script failed')) },
     console: { log: jest.fn(), error: jest.fn() },
@@ -65,7 +65,7 @@ it('cron creates a league fixture we hold no row for', async () => {
     $disconnect: () => { complete(); },
   };
   runInNewContext(readFileSync(scriptPath, 'utf8'), {
-    require: (name: string) => name === '@prisma/client' ? { PrismaClient: function () { return client; } } : name === 'fs' ? { existsSync: () => false } : name === './lib/fixture-schedule-status' ? { schedulingStatusUpdate } : name === './lib/missing-fixture' ? require('../../../scripts/lib/missing-fixture') : require(name),
+    require: (name: string) => name === '@prisma/client' ? { PrismaClient: function () { return client; } } : name === 'fs' ? { existsSync: () => false } : name === './lib/fixture-schedule-status' ? { schedulingStatusUpdate } : name.startsWith('./lib/') ? require(`../../../scripts/${name.slice(2)}`) : require(name),
     __dirname: resolve(process.cwd(), 'scripts'),
     process: { env: { API_FOOTBALL_KEY: 'test' }, argv: ['node', scriptPath, '--league', '383', '--season', '2026'], exit: () => fail(new Error('script failed')) },
     console: { log: jest.fn(), error: jest.fn() },
@@ -81,5 +81,42 @@ it('cron creates a league fixture we hold no row for', async () => {
   expect(create).toHaveBeenCalledTimes(1);
   expect(create.mock.calls[0][0].data).toMatchObject({
     apiFootballId: 456, seasonId: 's2026', competitionId: 'comp_liga_haal', homeTeamId: 'h', awayTeamId: 'a', roundNameHe: 'מחזור 6', status: 'SCHEDULED',
+  });
+});
+it('cron creates a cup tie and the row of a lower-division club that has none this season', async () => {
+  const { readFileSync } = require('node:fs');
+  const { resolve } = require('node:path');
+  const { runInNewContext } = require('node:vm');
+  const scriptPath = resolve(process.cwd(), 'scripts/refresh-fixture-schedule.js');
+  let complete!: () => void;
+  let fail!: (reason: Error) => void;
+  const done = new Promise<void>((res, rej) => { complete = res; fail = rej; });
+  const client = {
+    game: { findUnique: jest.fn().mockResolvedValue(null), findMany: jest.fn().mockResolvedValue([]), create: jest.fn().mockResolvedValue({ id: 'new' }) },
+    season: { findUnique: jest.fn().mockResolvedValue({ id: 's2026' }) },
+    team: {
+      findMany: jest.fn().mockResolvedValue([{ id: 'h', apiFootballId: 563 }]),
+      findFirst: jest.fn(async ({ where }) => (where.apiFootballId ? { nameEn: 'Hapoel Sderot', nameHe: 'הפועל שדרות' } : null)),
+      create: jest.fn().mockResolvedValue({ id: 'sderot-2026' }),
+    },
+    competitionSeason: { upsert: jest.fn() },
+    $disconnect: () => { complete(); },
+  };
+  runInNewContext(readFileSync(scriptPath, 'utf8'), {
+    require: (name: string) => name === '@prisma/client' ? { PrismaClient: function () { return client; } } : name === 'fs' ? { existsSync: () => false } : name.startsWith('./lib/') ? require(`../../../scripts/${name.slice(2)}`) : require(name),
+    __dirname: resolve(process.cwd(), 'scripts'),
+    process: { env: { API_FOOTBALL_KEY: 'test' }, argv: ['node', scriptPath, '--league', '384', '--season', '2026'], exit: () => fail(new Error('script failed')) },
+    console: { log: jest.fn(), error: jest.fn() },
+    fetch: jest.fn().mockResolvedValue({ ok: true, json: async () => ({ response: [{
+      fixture: { id: 789, date: '2026-12-26T13:00:00+00:00', status: { short: 'FT', long: 'Match Finished' } },
+      league: { round: 'Round of 32' },
+      teams: { home: { id: 563, name: 'Hapoel Beer Sheva' }, away: { id: 6167, name: 'Hapoel Sderot' } },
+      goals: { home: 2, away: 1 },
+    }] }) }),
+  });
+  await done;
+  expect(client.team.create.mock.calls[0][0].data).toMatchObject({ seasonId: 's2026', apiFootballId: 6167, nameHe: 'הפועל שדרות' });
+  expect(client.game.create.mock.calls[0][0].data).toMatchObject({
+    apiFootballId: 789, competitionId: 'comp_state_cup', homeTeamId: 'h', awayTeamId: 'sderot-2026', homeScore: 2, awayScore: 1, status: 'COMPLETED',
   });
 });

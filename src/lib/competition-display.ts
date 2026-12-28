@@ -6,6 +6,13 @@ const ROUND_TRANSLATIONS: Record<string, string> = {
   Final: 'גמר',
   'Round of 16': 'שמינית גמר',
   'Round of 32': 'סיבוב 32 האחרונות',
+  'Round of 64': 'סיבוב 64 האחרונות',
+  'Round of 128': 'סיבוב 128 האחרונות',
+  '5th Place Final': 'משחק על מקום 5',
+  '7th Place Final': 'משחק על מקום 7',
+  '9th Place Final': 'משחק על מקום 9',
+  '11th Place Final': 'משחק על מקום 11',
+  '13th Place Final': 'משחק על מקום 13',
   'Regular Season': 'מחזור',
 };
 
