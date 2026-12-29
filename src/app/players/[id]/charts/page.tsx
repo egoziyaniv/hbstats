@@ -1,5 +1,7 @@
 import { notFound } from 'next/navigation';
 import { PlayerChartsView } from '@/components/Charts';
+import { isFriendlyCompetition } from '@/lib/friendlies';
+import { buildPlayerSeasonTotals } from '@/lib/player-chart-data';
 import { formatPlayerName } from '@/lib/player-display';
 import prisma from '@/lib/prisma';
 
@@ -38,42 +40,38 @@ export default async function PlayerChartsPage({
   const canonicalPlayer = linkedPlayers.find((player) => player.id === canonicalPlayerId) || linkedPlayers[0];
   const playerDisplayName = formatPlayerName(canonicalPlayer);
 
+  const playerIds = linkedPlayers.map((player) => player.id);
   const allStats = linkedPlayers.flatMap((player) => player.playerStats);
+  const allGames = await prisma.game.findMany({
+    where: {
+      status: 'COMPLETED',
+      OR: [
+        { lineupEntries: { some: { playerId: { in: playerIds } } } },
+        { events: { some: { OR: [{ playerId: { in: playerIds } }, { relatedPlayerId: { in: playerIds } }] } } },
+      ],
+    },
+    select: {
+      id: true, status: true, homeTeamId: true, awayTeamId: true, homeScore: true, awayScore: true, competitionId: true,
+      season: { select: { id: true, name: true, year: true } },
+      competition: { select: { id: true, nameHe: true, nameEn: true, apiFootballId: true } },
+      events: {
+        where: { OR: [{ playerId: { in: playerIds } }, { relatedPlayerId: { in: playerIds } }] },
+        select: { type: true, minute: true, extraMinute: true, playerId: true, relatedPlayerId: true, assistPlayerId: true, teamId: true },
+      },
+      lineupEntries: { where: { playerId: { in: playerIds } }, select: { playerId: true, role: true, teamId: true } },
+    },
+  });
   const selectedCompetition = searchParams?.competition
     ? allStats.find((stat) => stat.competitionId === searchParams.competition)?.competition
+      ?? allGames.find((game) => game.competitionId === searchParams.competition)?.competition
     : null;
-  const scopedStats = selectedCompetition
-    ? allStats.filter((stat) => stat.competitionId === selectedCompetition.id)
-    : allStats;
+  const inScope = (row: { competitionId: string | null; competition: { id: string; apiFootballId: number | null } | null }) =>
+    selectedCompetition ? row.competitionId === selectedCompetition.id : !isFriendlyCompetition(row.competition);
 
-  const aggregatedBySeason = Array.from(
-    scopedStats
-      .reduce((map, stat) => {
-        const key = stat.seasonId || stat.seasonLabelHe || stat.seasonLabelEn || 'season';
-        const seasonName = stat.season?.name || stat.seasonLabelHe || stat.seasonLabelEn || 'עונה';
-        const existing = map.get(key);
-
-        if (!existing) {
-          map.set(key, {
-            seasonName,
-            goals: stat.goals,
-            assists: stat.assists,
-            minutesPlayed: stat.minutesPlayed,
-            yellowCards: stat.yellowCards,
-            redCards: stat.redCards,
-          });
-          return map;
-        }
-
-        existing.goals += stat.goals;
-        existing.assists += stat.assists;
-        existing.minutesPlayed += stat.minutesPlayed;
-        existing.yellowCards += stat.yellowCards;
-        existing.redCards += stat.redCards;
-
-        return map;
-      }, new Map<string, { seasonName: string; goals: number; assists: number; minutesPlayed: number; yellowCards: number; redCards: number }>())
-      .values()
+  const aggregatedBySeason = buildPlayerSeasonTotals(
+    playerIds,
+    allStats.filter(inScope).map((stat) => ({ ...stat, seasonLabel: stat.seasonLabelHe || stat.seasonLabelEn })),
+    allGames.filter(inScope).map((game) => ({ ...game, gameStats: null })),
   );
 
   const goalsAssists = aggregatedBySeason.map((stat) => ({
@@ -94,12 +92,12 @@ export default async function PlayerChartsPage({
   }));
 
   return (
-    <div className="min-h-screen bg-stone-100 px-4 py-8">
+    <div className="min-h-screen bg-stone-100 px-4 py-8" dir="rtl">
       <div className="mx-auto max-w-7xl space-y-6">
         <section className="rounded-[28px] border border-stone-200 bg-white p-6 shadow-sm">
           <h1 className="text-3xl font-black text-stone-900">{`סטטיסטיקות שחקן: ${playerDisplayName}`}</h1>
           <p className="mt-2 text-stone-600">
-            גרפים עונתיים מצטברים של השחקן לאורך כל הקריירה במערכת.
+            גרפים עונתיים מצטברים של השחקן לאורך כל הקריירה במערכת, במשחקים רשמיים.
             {selectedCompetition ? ` מסגרת: ${selectedCompetition.nameHe || selectedCompetition.nameEn}.` : ''}
           </p>
         </section>

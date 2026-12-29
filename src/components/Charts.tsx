@@ -18,18 +18,32 @@ import {
 
 function ChartCard({
   title,
+  note,
   children,
 }: {
   title: string;
+  note?: string | null;
   children: React.ReactNode;
 }) {
   return (
     <section className="rounded-[24px] border border-stone-200 bg-white p-6 shadow-sm">
       <h2 className="mb-4 text-xl font-black text-stone-900">{title}</h2>
-      <div className="h-[320px] w-full">{children}</div>
+      {/* Charts are drawn left to right; inheriting the page's RTL flips the axis labels onto the plot. */}
+      <div className="h-[320px] w-full" dir="ltr">{children}</div>
+      {note ? <p className="mt-3 text-sm text-stone-500">{note}</p> : null}
     </section>
   );
 }
+
+function EmptyChart({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex h-full items-center justify-center rounded-2xl bg-stone-50 px-8 text-center text-stone-600" dir="rtl">
+      {children}
+    </div>
+  );
+}
+
+const RTL_TOOLTIP = { direction: 'rtl', textAlign: 'right' } as const;
 
 export function TeamChartsView({
   goalsByMatchday,
@@ -39,40 +53,46 @@ export function TeamChartsView({
   resultBreakdown,
   topScorers,
   topAssisters,
+  scorersNote,
 }: {
-  goalsByMatchday: Array<{ מחזור: string; זכות: number; חובה: number }>;
+  goalsByMatchday: Array<{ משחק: string; תיאור: string; זכות: number; חובה: number }>;
   leaguePositions: Array<Record<string, string | number>>;
   comparedTeams: Array<{ id: string; name: string; color: string }>;
   leagueTeamCount: number | null;
   resultBreakdown: Array<{ name: string; value: number }>;
   topScorers: Array<{ שחקן: string; שערים: number }>;
   topAssisters: Array<{ שחקן: string; בישולים: number }>;
+  scorersNote?: string | null;
 }) {
   const resultColors = ['#16a34a', '#eab308', '#dc2626'];
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <ChartCard title="שערי זכות מול שערי חובה לפי מחזור">
-        <ResponsiveContainer>
-          <LineChart data={goalsByMatchday} margin={{ top: 8, right: 20, left: 12, bottom: 4 }}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="מחזור" />
-            <YAxis />
-            <Tooltip />
-            <Legend />
-            <Line type="monotone" dataKey="זכות" stroke="#dc2626" strokeWidth={3} />
-            <Line type="monotone" dataKey="חובה" stroke="#2563eb" strokeWidth={3} />
-          </LineChart>
-        </ResponsiveContainer>
+      <ChartCard title={leagueTeamCount ? 'שערי זכות מול שערי חובה לפי מחזור' : 'שערי זכות מול שערי חובה לפי משחק'}>
+        {goalsByMatchday.length > 0 ? (
+          <ResponsiveContainer>
+            <BarChart data={goalsByMatchday} margin={{ top: 8, right: 12, left: 0, bottom: 4 }} barGap={1}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} />
+              <XAxis dataKey="משחק" tick={{ fontSize: 12 }} />
+              <YAxis allowDecimals={false} width={32} tick={{ fontSize: 12 }} />
+              <Tooltip contentStyle={RTL_TOOLTIP} labelFormatter={(label, payload) => payload?.[0]?.payload?.תיאור ?? label} />
+              <Legend />
+              <Bar dataKey="זכות" fill="#dc2626" radius={[3, 3, 0, 0]} />
+              <Bar dataKey="חובה" fill="#2563eb" radius={[3, 3, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        ) : (
+          <EmptyChart>עדיין לא שוחקו משחקים במסגרת הזאת.</EmptyChart>
+        )}
       </ChartCard>
 
       <ChartCard title="מקום בטבלה לפי מחזור">
         {leagueTeamCount && leaguePositions.length > 0 ? (
           <ResponsiveContainer>
-            <LineChart data={leaguePositions} margin={{ top: 8, right: 28, left: 48, bottom: 4 }}>
+            <LineChart data={leaguePositions} margin={{ top: 8, right: 12, left: 0, bottom: 4 }}>
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis dataKey="מחזור" tickMargin={10} padding={{ left: 20, right: 20 }} />
-              <YAxis width={56} tickMargin={14} tick={{ fill: '#475569', fontSize: 12 }} reversed domain={[leagueTeamCount, 1]} allowDecimals={false} ticks={Array.from({ length: leagueTeamCount }, (_, index) => index + 1)} />
-              <Tooltip formatter={(value: number) => [`מקום ${value}`, 'מיקום']} />
+              <YAxis width={36} tickMargin={8} tick={{ fill: '#475569', fontSize: 12 }} reversed interval={0} domain={[1, leagueTeamCount]} allowDecimals={false} ticks={Array.from({ length: leagueTeamCount }, (_, index) => index + 1)} />
+              <Tooltip contentStyle={RTL_TOOLTIP} labelFormatter={(label) => `מחזור ${label}`} formatter={(value: number, name: string) => [`מקום ${value}`, name]} />
               <Legend />
               {comparedTeams.map((team) => (
                 <Line key={team.id} type="monotone" dataKey={team.name} stroke={team.color} strokeWidth={3} dot={{ r: 3 }} connectNulls />
@@ -80,9 +100,7 @@ export function TeamChartsView({
             </LineChart>
           </ResponsiveContainer>
         ) : (
-          <div className="flex h-full items-center justify-center rounded-2xl bg-stone-50 px-8 text-center text-stone-600">
-            גרף מיקום בטבלה זמין במסגרת ליגה לאחר שהושלם לפחות מחזור אחד.
-          </div>
+          <EmptyChart>גרף מיקום בטבלה זמין במסגרת ליגה לאחר שהושלם לפחות מחזור אחד.</EmptyChart>
         )}
       </ChartCard>
 
@@ -98,29 +116,37 @@ export function TeamChartsView({
         </ResponsiveContainer>
       </ChartCard>
 
-      <ChartCard title="חמשת הכובשים המובילים">
-        <ResponsiveContainer dir="ltr">
-          <BarChart data={topScorers} layout="vertical" margin={{ top: 8, right: 20, left: 28, bottom: 4 }}>
+      <ChartCard title="חמשת הכובשים המובילים" note={scorersNote}>
+        {topScorers.length > 0 ? (
+        <ResponsiveContainer>
+          <BarChart data={topScorers} layout="vertical" margin={{ top: 8, right: 32, left: 0, bottom: 4 }}>
             <CartesianGrid strokeDasharray="3 3" />
             <XAxis type="number" allowDecimals={false} />
             <YAxis type="category" dataKey="שחקן" width={160} tickLine={false} tickMargin={14} tick={{ fontSize: 12, textAnchor: 'end' }} />
             <Tooltip />
-            <Bar dataKey="שערים" fill="#dc2626" radius={[0, 8, 8, 0]} />
+            <Bar dataKey="שערים" fill="#dc2626" radius={[0, 8, 8, 0]} maxBarSize={36} label={{ position: 'right', fontSize: 13, fontWeight: 700 }} />
           </BarChart>
         </ResponsiveContainer>
+        ) : (
+          <EmptyChart>אין נתוני כובשים מספיקים לעונה ולמסגרת האלה.</EmptyChart>
+        )}
       </ChartCard>
 
       <div className="lg:col-span-2">
         <ChartCard title="חמשת המבשלים המובילים">
-          <ResponsiveContainer dir="ltr">
-            <BarChart data={topAssisters} layout="vertical" margin={{ top: 8, right: 20, left: 28, bottom: 4 }}>
+          {topAssisters.length > 0 ? (
+          <ResponsiveContainer>
+            <BarChart data={topAssisters} layout="vertical" margin={{ top: 8, right: 32, left: 0, bottom: 4 }}>
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis type="number" allowDecimals={false} />
               <YAxis type="category" dataKey="שחקן" width={160} tickLine={false} tickMargin={14} tick={{ fontSize: 12, textAnchor: 'end' }} />
               <Tooltip />
-              <Bar dataKey="בישולים" fill="#2563eb" radius={[0, 8, 8, 0]} />
+              <Bar dataKey="בישולים" fill="#2563eb" radius={[0, 8, 8, 0]} maxBarSize={36} label={{ position: 'right', fontSize: 13, fontWeight: 700 }} />
             </BarChart>
           </ResponsiveContainer>
+          ) : (
+            <EmptyChart>אין נתוני בישולים מספיקים לעונה ולמסגרת האלה.</EmptyChart>
+          )}
         </ChartCard>
       </div>
     </div>
