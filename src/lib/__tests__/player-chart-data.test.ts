@@ -31,4 +31,9 @@ describe('buildPlayerSeasonTotals', () => {
     const rows = buildPlayerSeasonTotals(['row-b'], [stat({ goals: 8 }), stat({ competitionId: null, goals: 8 })], []);
     expect(rows[0].goals).toBe(8);
   });
+
+  it('counts a season line stored under two rows of the same player once', () => {
+    const rows = buildPlayerSeasonTotals(['row-a', 'row-b'], [stat({ goals: 14, assists: 4, minutesPlayed: 2615 }), stat({ goals: 14, assists: 5, minutesPlayed: 2615 })], []);
+    expect(rows[0]).toMatchObject({ goals: 14, assists: 5, minutesPlayed: 2615 });
+  });
 });

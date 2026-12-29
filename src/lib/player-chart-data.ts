@@ -41,7 +41,9 @@ export function buildPlayerSeasonTotals(playerIds: string[], stats: PlayerChartS
     const label = stat.season?.name ?? stat.seasonLabel ?? 'עונה';
     const season = seasonOf(stat.seasonId ?? label, label, stat.season?.year ?? (Number(label.match(/\d{4}/)?.[0]) || 0));
     const competition = stat.competitionId ?? '';
-    season.imported.set(competition, combine(season.imported.get(competition) ?? zero(), stat, add));
+    // The same season line is often stored under two rows of one player, so repeats are not added;
+    // a mid-season move still counts in full, through the games.
+    season.imported.set(competition, combine(season.imported.get(competition) ?? zero(), stat, Math.max));
   }
   for (const game of games) {
     const season = seasonOf(game.season.id, game.season.name, game.season.year);

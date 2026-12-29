@@ -43,6 +43,8 @@ function EmptyChart({ children }: { children: React.ReactNode }) {
   );
 }
 
+// A closing geresh (זלאטנוביץ') jumps to the start of the name in a left-to-right drawing.
+const keepHebrewEnd = (name: string) => `${name}\u200F`;
 const RTL_TOOLTIP = { direction: 'rtl', textAlign: 'right' } as const;
 
 export function TeamChartsView({
@@ -122,7 +124,7 @@ export function TeamChartsView({
           <BarChart data={topScorers} layout="vertical" margin={{ top: 8, right: 32, left: 0, bottom: 4 }}>
             <CartesianGrid strokeDasharray="3 3" />
             <XAxis type="number" allowDecimals={false} />
-            <YAxis type="category" dataKey="שחקן" width={160} tickLine={false} tickMargin={14} tick={{ fontSize: 12, textAnchor: 'end' }} />
+            <YAxis type="category" dataKey="שחקן" tickFormatter={keepHebrewEnd} width={160} tickLine={false} tickMargin={14} tick={{ fontSize: 12, textAnchor: 'end' }} />
             <Tooltip />
             <Bar dataKey="שערים" fill="#dc2626" radius={[0, 8, 8, 0]} maxBarSize={36} label={{ position: 'right', fontSize: 13, fontWeight: 700 }} />
           </BarChart>
@@ -139,7 +141,7 @@ export function TeamChartsView({
             <BarChart data={topAssisters} layout="vertical" margin={{ top: 8, right: 32, left: 0, bottom: 4 }}>
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis type="number" allowDecimals={false} />
-              <YAxis type="category" dataKey="שחקן" width={160} tickLine={false} tickMargin={14} tick={{ fontSize: 12, textAnchor: 'end' }} />
+              <YAxis type="category" dataKey="שחקן" tickFormatter={keepHebrewEnd} width={160} tickLine={false} tickMargin={14} tick={{ fontSize: 12, textAnchor: 'end' }} />
               <Tooltip />
               <Bar dataKey="בישולים" fill="#2563eb" radius={[0, 8, 8, 0]} maxBarSize={36} label={{ position: 'right', fontSize: 13, fontWeight: 700 }} />
             </BarChart>
